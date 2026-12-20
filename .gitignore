@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Noboprottus private handoff, local secrets, and backups
+/junk/
+/.dev.vars
+/.dev.vars.*
+/.env.*
+!/.env.example
+/.wrangler/
+/handoff.md
+/production.md
+/backups/
+/supabase/backups/
+*.dump
+*.dump.age
+*.sql.gz
+*.age
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env
+/supabase/.env.*
+

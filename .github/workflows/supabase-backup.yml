@@ -1,0 +1,65 @@
+name: Supabase backup
+
+on:
+  schedule:
+    - cron: "41 9 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.2.0
+
+      - name: Install age
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends age
+
+      - name: Dump, encrypt, and prepare artifact
+        id: dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.SUPABASE_BACKUP_AGE_RECIPIENT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL:-}" || -z "${AGE_RECIPIENT:-}" ]]; then
+            echo "SUPABASE_DB_URL secret and SUPABASE_BACKUP_AGE_RECIPIENT variable are required." >&2
+            exit 1
+          fi
+
+          backup_dir="$(mktemp -d "${RUNNER_TEMP}/supabase-backup.XXXXXX")"
+          archive="${RUNNER_TEMP}/noboprottus-supabase-backup-$(date -u +'%Y%m%dT%H%M%SZ').tar.gz.age"
+          trap 'rm -rf "$backup_dir" "${archive%.age}"' EXIT
+
+          supabase db dump --remote="$SUPABASE_DB_URL" --role-only --file "$backup_dir/roles.sql"
+          supabase db dump --remote="$SUPABASE_DB_URL" --file "$backup_dir/schema.sql"
+          supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy \
+            --exclude public.contact_messages \
+            --exclude storage.buckets_vectors \
+            --exclude storage.vector_indexes \
+            --file "$backup_dir/data.sql"
+
+          tar -czf "${archive%.age}" -C "$backup_dir" roles.sql schema.sql data.sql
+          age --encrypt --recipient "$AGE_RECIPIENT" --output "$archive" "${archive%.age}"
+          printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: noboprottus-supabase-backup-${{ github.run_id }}
+          path: ${{ steps.dump.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 30

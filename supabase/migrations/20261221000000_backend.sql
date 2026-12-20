@@ -3,6 +3,26 @@
 
 begin;
 
+-- PostgreSQL's pg_timezone_names contains the server's recognized full timezone
+-- names backed by its IANA tzdata; unlike pg_timezone_abbrevs, these names carry
+-- regional timezone rules rather than a single offset.
+create or replace function public.is_valid_iana_timezone(zone_name text)
+returns boolean
+language sql
+stable
+set search_path = pg_catalog
+as $$
+  select exists (
+    select 1
+    from pg_catalog.pg_timezone_names as known_timezone
+    where known_timezone.name = zone_name
+  );
+$$;
+
+revoke all on function public.is_valid_iana_timezone(text) from public, anon, authenticated;
+comment on function public.is_valid_iana_timezone(text) is
+  'Returns true only for a full PostgreSQL-recognized timezone name from IANA tzdata.';
+
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
   status text not null default 'draft'
@@ -19,7 +39,9 @@ create table if not exists public.events (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint events_start_timezone_pair check ((starts_at is null) = (timezone is null)),
-  constraint events_timezone_not_blank check (timezone is null or btrim(timezone) <> ''),
+  constraint events_timezone_is_iana check (
+    timezone is null or public.is_valid_iana_timezone(timezone)
+  ),
   constraint events_end_not_before_start check (
     ends_at is null or (starts_at is not null and ends_at >= starts_at)
   ),
@@ -47,6 +69,8 @@ comment on table public.events is
   'Bilingual event records. Public API reads only published rows.';
 comment on constraint events_start_timezone_pair on public.events is
   'A confirmed event time and its IANA timezone must be supplied together.';
+comment on constraint events_timezone_is_iana on public.events is
+  'A supplied timezone must exactly match a full timezone name in pg_timezone_names.';
 comment on constraint events_published_content_complete on public.events is
   'Publishing requires bilingual title/summary, confirmed time/timezone, and paired bilingual location when present.';
 
@@ -95,6 +119,9 @@ create table if not exists public.gallery_items (
       and nullif(btrim(alt_bn), '') is not null
       and permission_confirmed
     )
+  ),
+  constraint gallery_published_path_is_webp check (
+    status <> 'published' or lower(storage_path) ~ '[.]webp$'
   )
 );
 
@@ -102,6 +129,8 @@ comment on table public.gallery_items is
   'Approved gallery metadata; the related image is stored in the public WebP bucket.';
 comment on constraint gallery_published_content_complete on public.gallery_items is
   'Publishing requires short bilingual alt text and confirmed photo permission.';
+comment on constraint gallery_published_path_is_webp on public.gallery_items is
+  'Only object paths ending in .webp, case-insensitively, can be published.';
 
 create table if not exists public.contact_messages (
   id uuid primary key default gen_random_uuid(),

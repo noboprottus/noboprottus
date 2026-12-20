@@ -1,0 +1,75 @@
+const SUPABASE_TABLES = new Set(["events", "gallery_items"]);
+const STORAGE_BUCKET = "noboprottus-gallery";
+const PUBLIC_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
+
+export function jsonResponse(payload, status = 200, cacheControl = "no-store") {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": cacheControl,
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+export function serverError() {
+  return jsonResponse({ error: "server_error" }, 500);
+}
+
+function supabaseConfig(env) {
+  if (typeof env?.SUPABASE_URL !== "string" || typeof env?.SUPABASE_SERVICE_ROLE_KEY !== "string") {
+    throw new Error("Missing Supabase server configuration.");
+  }
+
+  const base = new URL(env.SUPABASE_URL);
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) {
+    throw new Error("Invalid Supabase URL configuration.");
+  }
+  return {
+    origin: base.origin,
+    key: env.SUPABASE_SERVICE_ROLE_KEY,
+  };
+}
+
+export async function selectPublishedRows(env, table, columns, order) {
+  if (!SUPABASE_TABLES.has(table)) throw new Error("Invalid content table.");
+  const { origin, key } = supabaseConfig(env);
+  const endpoint = new URL(`/rest/v1/${table}`, origin);
+  endpoint.searchParams.set("select", columns);
+  endpoint.searchParams.set("status", "eq.published");
+  endpoint.searchParams.set("order", order);
+
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: key,
+      authorization: `Bearer ${key}`,
+      accept: "application/json",
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error("Supabase content query failed.");
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Invalid Supabase response.");
+  return rows;
+}
+
+export function publicImageUrl(env, storagePath) {
+  const { origin } = supabaseConfig(env);
+  if (typeof storagePath !== "string" || storagePath.length === 0 || storagePath.length > 1024) {
+    throw new Error("Invalid gallery storage path.");
+  }
+
+  const segments = storagePath.split("/");
+  if (segments.some((segment) => !segment || segment === "." || segment === "..")) {
+    throw new Error("Invalid gallery storage path.");
+  }
+  if (/[?#\\\u0000-\u001f\u007f]/u.test(storagePath)) {
+    throw new Error("Invalid gallery storage path.");
+  }
+
+  const path = segments.map((segment) => encodeURIComponent(segment)).join("/");
+  return `${origin}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+}
+
+export { PUBLIC_CACHE_CONTROL };

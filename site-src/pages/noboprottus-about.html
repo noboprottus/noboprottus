@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="">
+  <script>
+    const routeLanguage = location.pathname.split("/").includes("bn") ? "bn" : "en";
+    document.documentElement.dataset.lang = routeLanguage;
+    document.documentElement.lang = routeLanguage;
+  </script>
+  <link rel="icon" type="image/svg+xml" href="noboprottus-mark.svg">
+  <link rel="preload" href="assets/fonts/AnekBangla-Latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/AnekBangla-Bengali.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Alkatra-Subset.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" data-en="Learn about Noboprottus, its purpose, and the work of its members and departments." data-bn="নবপ্রত্যুষ, এর উদ্দেশ্য এবং সদস্য ও বিভাগগুলোর কাজ সম্পর্কে জানুন।" content="Learn about Noboprottus, its purpose, and the work of its members and departments.">
+  <title data-en="About | Noboprottus" data-bn="নবপ্রত্যুষ সম্পর্কে">About | Noboprottus</title>
+  <link rel="stylesheet" href="design-system.css">
+</head>
+<body data-lang="en">
+  <div id="language-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  <a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="bn" lang="bn">মূল বিষয়বস্তুতে যান</span></a>
+  {{SITE_HEADER}}
+
+<main id="main">
+  <section class="page-hero page-hero-inner" aria-labelledby="about-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker"><span class="en">Our purpose</span><span class="bn" lang="bn">আমাদের উদ্দেশ্য</span></p>
+        <h1 class="heading" id="about-title"><span class="en">About Noboprottus</span><span class="bn" lang="bn">নবপ্রত্যুষ সম্পর্কে</span></h1>
+        <p class="lede"><span class="en">Noboprottus is a community initiative that brings people together around practical work.</span><span class="bn" lang="bn">নবপ্রত্যুষ একটি সামাজিক উদ্যোগ, যা বাস্তব কাজের মাধ্যমে মানুষকে একত্র করে।</span></p>
+        <div class="actions"><a class="button button-primary" href="noboprottus-departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a><a class="button button-secondary" href="noboprottus-contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a></div>
+      </div>
+      <div class="sunrise-art"><div class="sunrise-logo"><img src="noboprottus-mark.svg" alt="Noboprottus sunrise mark"></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker"><span class="en">About Noboprottus</span><span class="bn" lang="bn">নবপ্রত্যুষ সম্পর্কে</span></p>
+      <h2 class="heading section-heading"><span class="en">A place for people to take part.</span><span class="bn" lang="bn">মানুষের অংশ নেওয়ার একটি জায়গা।</span></h2>
+      <p class="section-lede"><span class="en">We share ideas, learn together, and make room for people to contribute to community work.</span><span class="bn" lang="bn">আমরা ধারণা ভাগ করি, একসাথে শিখি এবং সামাজিক কাজে অবদানের সুযোগ তৈরি করি।</span></p>
+    </div>
+  </section>
+  <section class="section dark-section">
+    <div class="wrap">
+      <p class="kicker"><span class="en">Our motto</span><span class="bn" lang="bn">আমাদের মূলমন্ত্র</span></p>
+      <h2 class="heading section-heading"><span class="en">At the auspicious hour of change, youth steps forward.</span><span class="bn" lang="bn">পরিবর্তনের শুভক্ষণে তরুণরা এগিয়ে আসে।</span></h2>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap callout">
+      <div class="callout-copy"><p class="kicker"><span class="en">Take part</span><span class="bn" lang="bn">অংশ নিন</span></p><h2 class="heading"><span class="en">Bring an idea. Lend a hand.</span><span class="bn" lang="bn">ধারণা নিয়ে আসুন। পাশে দাঁড়ান।</span></h2><p><span class="en">Explore the departments to see where you can contribute.</span><span class="bn" lang="bn">কোথায় অবদান রাখতে পারেন, তা জানতে বিভাগগুলো দেখুন।</span></p></div>
+      <a class="button button-primary" href="noboprottus-departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a>
+    </div>
+  </section>
+</main>
+  {{SITE_FOOTER}}
+  <script src="site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 40 296 180" width="296" height="180" role="img" aria-labelledby="mark-title">
+  <title id="mark-title">Noboprottus sunrise mark</title>
+  <defs>
+    <linearGradient id="sunGrad" gradientUnits="userSpaceOnUse" x1="158" y1="108.6" x2="158" y2="152.5">
+      <stop offset="0" stop-color="#F88E11" />
+      <stop offset="1" stop-color="#E05916" />
+    </linearGradient>
+    <linearGradient id="rayTop" gradientUnits="userSpaceOnUse" x1="158.4" y1="56" x2="158.2" y2="96">
+      <stop offset="0" stop-color="#FDB80D" />
+      <stop offset="1" stop-color="#F18512" />
+    </linearGradient>
+    <linearGradient id="rayUL" gradientUnits="userSpaceOnUse" x1="106.4" y1="81.1" x2="125.2" y2="104.8">
+      <stop offset="0" stop-color="#FDB80D" />
+      <stop offset="1" stop-color="#F18512" />
+    </linearGradient>
+    <linearGradient id="rayUR" gradientUnits="userSpaceOnUse" x1="210" y1="81" x2="190.7" y2="104.9">
+      <stop offset="0" stop-color="#FDB80D" />
+      <stop offset="1" stop-color="#F18512" />
+    </linearGradient>
+    <linearGradient id="rayLeft" gradientUnits="userSpaceOnUse" x1="73.1" y1="116.3" x2="98.6" y2="126.2">
+      <stop offset="0" stop-color="#FDB80D" />
+      <stop offset="1" stop-color="#F18512" />
+    </linearGradient>
+    <linearGradient id="rayRight" gradientUnits="userSpaceOnUse" x1="242.8" y1="116.2" x2="216.9" y2="126.4">
+      <stop offset="0" stop-color="#FDB80D" />
+      <stop offset="1" stop-color="#F18512" />
+    </linearGradient>
+    <linearGradient id="bandGrad" gradientUnits="userSpaceOnUse" x1="0" y1="156.5" x2="0" y2="201.5">
+      <stop offset="0" stop-color="#DD511B" />
+      <stop offset="1" stop-color="#B6271D" />
+    </linearGradient>
+  </defs>
+  <g id="sun">
+    <path id="sun-dome" fill="url(#sunGrad)" d="M 97.5 152.5 C 102 143.6 114 108.6 158 108.6 C 202 108.6 214 143.6 218.5 152.5 Z" />
+    <path id="ray-top" fill="url(#rayTop)" d="M 151.42 56.49 L 154.21 96.28 A 4 4 0 0 0 162.19 96.32 L 165.38 56.56 A 7 7 0 0 0 151.42 56.49 Z" />
+    <path id="ray-upper-left" fill="url(#rayUL)" d="M 101.66 85.69 L 122.62 107.31 A 3.6 3.6 0 0 0 128.23 102.85 L 111.95 77.53 A 6.6 6.6 0 0 0 101.66 85.69 Z" />
+    <path id="ray-upper-right" fill="url(#rayUR)" d="M 204.58 77.41 L 187.70 102.91 A 3.6 3.6 0 0 0 193.27 107.42 L 214.65 85.54 A 6.5 6.5 0 0 0 204.58 77.41 Z" />
+    <path id="ray-left" fill="url(#rayLeft)" d="M 71.50 121.67 L 97.63 129.46 A 3.4 3.4 0 0 0 100.08 123.14 L 75.54 111.26 A 5.6 5.6 0 0 0 71.50 121.67 Z" />
+    <path id="ray-right" fill="url(#rayRight)" d="M 240.34 111.17 L 215.41 123.34 A 3.4 3.4 0 0 0 217.89 129.65 L 244.43 121.56 A 5.6 5.6 0 0 0 240.34 111.17 Z" />
+  </g>
+  <g id="clouds" fill="url(#bandGrad)">
+    <rect id="bar-1" x="29.5" y="156.5" width="243.5" height="13" rx="6.5" />
+    <path id="step-1" d="M 117 160 H 186.5 V 176.5 A 6 6 0 0 1 180.5 182.5 H 123 A 6 6 0 0 1 117 176.5 Z" />
+    <rect id="pill-mid-left" x="65" y="178.5" width="86" height="11.5" rx="5.75" />
+    <rect id="bar-2" x="215" y="174" width="84.5" height="12" rx="6" />
+    <path id="step-2" d="M 215 178 H 250 V 191 A 5 5 0 0 1 245 196 H 220 A 5 5 0 0 1 215 191 Z" />
+    <rect id="pill-bottom" x="159.5" y="189.5" width="88" height="12" rx="6" />
+  </g>
+</svg>

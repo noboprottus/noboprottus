@@ -17,10 +17,15 @@ export function serverError() {
   return jsonResponse({ error: "server_error" }, 500);
 }
 
-function supabaseConfig(env) {
-  if (typeof env?.SUPABASE_URL !== "string" || typeof env?.SUPABASE_SERVICE_ROLE_KEY !== "string") {
+export function supabaseConfig(env) {
+  if (typeof env?.SUPABASE_URL !== "string") {
     throw new Error("Missing Supabase server configuration.");
   }
+
+  const secretKey = typeof env.SUPABASE_SECRET_KEY === "string" ? env.SUPABASE_SECRET_KEY : "";
+  const serviceRoleKey = typeof env.SUPABASE_SERVICE_ROLE_KEY === "string" ? env.SUPABASE_SERVICE_ROLE_KEY : "";
+  const key = secretKey || serviceRoleKey;
+  if (!key) throw new Error("Missing Supabase server configuration.");
 
   const base = new URL(env.SUPABASE_URL);
   if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) {
@@ -28,13 +33,21 @@ function supabaseConfig(env) {
   }
   return {
     origin: base.origin,
-    key: env.SUPABASE_SERVICE_ROLE_KEY,
+    key,
+    legacyJwt: !key.startsWith("sb_secret_"),
   };
+}
+
+export function supabaseAuthHeaders(config) {
+  const headers = { apikey: config.key };
+  if (config.legacyJwt) headers.authorization = `Bearer ${config.key}`;
+  return headers;
 }
 
 export async function selectPublishedRows(env, table, columns, order) {
   if (!SUPABASE_TABLES.has(table)) throw new Error("Invalid content table.");
-  const { origin, key } = supabaseConfig(env);
+  const config = supabaseConfig(env);
+  const { origin } = config;
   const endpoint = new URL(`/rest/v1/${table}`, origin);
   endpoint.searchParams.set("select", columns);
   endpoint.searchParams.set("status", "eq.published");
@@ -42,8 +55,7 @@ export async function selectPublishedRows(env, table, columns, order) {
 
   const response = await fetch(endpoint, {
     headers: {
-      apikey: key,
-      authorization: `Bearer ${key}`,
+      ...supabaseAuthHeaders(config),
       accept: "application/json",
     },
     signal: AbortSignal.timeout(8000),

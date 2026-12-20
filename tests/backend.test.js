@@ -6,7 +6,7 @@ import { onRequestPost as postContact } from "../functions/api/v1/contact.js";
 
 const baseEnv = {
   SUPABASE_URL: "https://project-ref.supabase.co",
-  SUPABASE_SERVICE_ROLE_KEY: "server-only-test-key",
+  SUPABASE_SERVICE_ROLE_KEY: "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.test-signature",
   TURNSTILE_SECRET_KEY: "turnstile-test-secret",
   TURNSTILE_HOSTNAME: "noboprottus.devs.surf",
   CONTACT_RATE_LIMIT: { limit: async () => ({ success: true }) },
@@ -49,7 +49,7 @@ test("events returns only the published projection and a short public cache", as
   let requestedUrl;
   globalThis.fetch = async (url, init) => {
     requestedUrl = new URL(url);
-    assert.equal(init.headers.authorization, "Bearer server-only-test-key");
+    assert.equal(init.headers.authorization, `Bearer ${baseEnv.SUPABASE_SERVICE_ROLE_KEY}`);
     return Response.json([{
       id: "event-1",
       title_en: "Confirmed event",
@@ -78,6 +78,34 @@ test("events returns only the published projection and a short public cache", as
       timezone: "Asia/Dhaka",
     }],
   });
+});
+
+test("events use the Supabase secret key without an Authorization header", async () => {
+  let requestedHeaders;
+  globalThis.fetch = async (_url, init) => {
+    requestedHeaders = init.headers;
+    return Response.json([]);
+  };
+
+  const env = { ...baseEnv, SUPABASE_SECRET_KEY: "sb_secret_test_key" };
+  const response = await getEvents({ env });
+  assert.equal(response.status, 200);
+  assert.equal(requestedHeaders.apikey, "sb_secret_test_key");
+  assert.equal(requestedHeaders.authorization, undefined);
+});
+
+test("a secret key in the legacy env var still omits the Authorization header", async () => {
+  let requestedHeaders;
+  globalThis.fetch = async (_url, init) => {
+    requestedHeaders = init.headers;
+    return Response.json([]);
+  };
+
+  const env = { ...baseEnv, SUPABASE_SERVICE_ROLE_KEY: "sb_secret_legacy_env_test_key" };
+  const response = await getEvents({ env });
+  assert.equal(response.status, 200);
+  assert.equal(requestedHeaders.apikey, "sb_secret_legacy_env_test_key");
+  assert.equal(requestedHeaders.authorization, undefined);
 });
 
 test("empty public content remains an empty list", async () => {
@@ -131,7 +159,7 @@ test("contact verifies Turnstile before inserting and returns no submitted data"
     assert.equal(target.pathname, "/rest/v1/contact_messages");
     assert.equal(init.method, "POST");
     assert.equal(init.headers.prefer, "return=minimal");
-    assert.equal(init.headers.authorization, "Bearer server-only-test-key");
+    assert.equal(init.headers.authorization, `Bearer ${baseEnv.SUPABASE_SERVICE_ROLE_KEY}`);
     assert.deepEqual(JSON.parse(init.body), {
       name: "Amina",
       email: "amina@example.org",
@@ -146,6 +174,23 @@ test("contact verifies Turnstile before inserting and returns no submitted data"
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { ok: true });
   assert.equal(calls.length, 2);
+});
+
+test("contact uses the Supabase secret key without an Authorization header", async () => {
+  let insertedHeaders;
+  globalThis.fetch = async (url, init) => {
+    if (new URL(url).hostname === "challenges.cloudflare.com") {
+      return Response.json({ success: true, hostname: "noboprottus.devs.surf" });
+    }
+    insertedHeaders = init.headers;
+    return new Response(null, { status: 201 });
+  };
+
+  const env = { ...baseEnv, SUPABASE_SECRET_KEY: "sb_secret_test_key" };
+  const response = await postContact(contactContext(contactRequest(), env));
+  assert.equal(response.status, 201);
+  assert.equal(insertedHeaders.apikey, "sb_secret_test_key");
+  assert.equal(insertedHeaders.authorization, undefined);
 });
 
 test("contact rejects invalid bounds without calling external services", async () => {

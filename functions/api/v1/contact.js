@@ -1,4 +1,4 @@
-import { jsonResponse, serverError } from "../../_shared.js";
+import { jsonResponse, serverError, supabaseAuthHeaders, supabaseConfig } from "../../_shared.js";
 
 const MAX_BODY_BYTES = 8192;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -94,18 +94,11 @@ async function verifyTurnstile(token, env) {
 }
 
 async function insertContactMessage(env, message) {
-  if (typeof env?.SUPABASE_URL !== "string" || typeof env?.SUPABASE_SERVICE_ROLE_KEY !== "string") {
-    throw new Error("Missing Supabase server configuration.");
-  }
-  const base = new URL(env.SUPABASE_URL);
-  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) {
-    throw new Error("Invalid Supabase URL configuration.");
-  }
-  const response = await fetch(new URL("/rest/v1/contact_messages", base.origin), {
+  const config = supabaseConfig(env);
+  const response = await fetch(new URL("/rest/v1/contact_messages", config.origin), {
     method: "POST",
     headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      ...supabaseAuthHeaders(config),
       "content-type": "application/json",
       prefer: "return=minimal",
     },

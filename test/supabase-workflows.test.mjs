@@ -5,9 +5,10 @@ import test from "node:test";
 const keepAlive = await readFile(new URL("../.github/workflows/supabase-keepalive.yml", import.meta.url), "utf8");
 const backup = await readFile(new URL("../.github/workflows/supabase-backup.yml", import.meta.url), "utf8");
 
-test("keep-alive runs twice a week and uses the anon-key script", () => {
+test("keep-alive runs twice a week and supports current and legacy public keys", () => {
   assert.match(keepAlive, /cron: "17 9 \* \* 1,4"/);
   assert.match(keepAlive, /SUPABASE_URL: \$\{\{ secrets\.SUPABASE_URL \}\}/);
+  assert.match(keepAlive, /SUPABASE_PUBLISHABLE_KEY: \$\{\{ secrets\.SUPABASE_PUBLISHABLE_KEY \}\}/);
   assert.match(keepAlive, /SUPABASE_ANON_KEY: \$\{\{ secrets\.SUPABASE_ANON_KEY \}\}/);
   assert.match(keepAlive, /node scripts\/supabase-keepalive\.mjs/);
   assert.doesNotMatch(keepAlive, /SUPABASE_SERVICE_ROLE|SUPABASE_DB_URL/);

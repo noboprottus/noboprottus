@@ -1,9 +1,11 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export async function queryPublishedEvents({ supabaseUrl, anonKey, fetchImpl = fetch }) {
-  if (typeof supabaseUrl !== "string" || typeof anonKey !== "string" || !anonKey) {
-    throw new Error("SUPABASE_URL and SUPABASE_ANON_KEY are required.");
+export async function queryPublishedEvents({ supabaseUrl, publishableKey, anonKey, fetchImpl = fetch }) {
+  const usePublishableKey = typeof publishableKey === "string" && publishableKey.length > 0;
+  const apiKey = usePublishableKey ? publishableKey : anonKey;
+  if (typeof supabaseUrl !== "string" || typeof apiKey !== "string" || !apiKey) {
+    throw new Error("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY are required.");
   }
 
   let baseUrl;
@@ -20,13 +22,17 @@ export async function queryPublishedEvents({ supabaseUrl, anonKey, fetchImpl = f
   endpoint.searchParams.set("select", "id");
   endpoint.searchParams.set("limit", "1");
 
+  const headers = {
+    apikey: apiKey,
+    accept: "application/json",
+  };
+  if (!usePublishableKey && !apiKey.startsWith("sb_publishable_")) {
+    headers.authorization = `Bearer ${apiKey}`;
+  }
+
   const response = await fetchImpl(endpoint, {
     method: "GET",
-    headers: {
-      apikey: anonKey,
-      authorization: `Bearer ${anonKey}`,
-      accept: "application/json",
-    },
+    headers,
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
@@ -41,6 +47,7 @@ async function main() {
   try {
     await queryPublishedEvents({
       supabaseUrl: process.env.SUPABASE_URL,
+      publishableKey: process.env.SUPABASE_PUBLISHABLE_KEY,
       anonKey: process.env.SUPABASE_ANON_KEY,
     });
     console.log("Supabase keep-alive query succeeded.");

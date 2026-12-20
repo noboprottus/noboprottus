@@ -1,0 +1,42 @@
+name: Backend validation
+
+on:
+  push:
+    branches:
+      - web
+  pull_request:
+    branches:
+      - web
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Show toolchain versions
+        run: |
+          node --version
+          npm --version
+          python --version
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Run backend and migration tests
+        run: npm test
+
+      - name: Build the English and Bengali site
+        run: python scripts/build.py --site-url https://noboprottus.devs.surf
+
+      - name: Compile Pages Functions
+        run: npx --yes wrangler@4.36.0 pages functions build functions --outdir .wrangler/functions

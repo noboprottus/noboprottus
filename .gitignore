@@ -243,3 +243,4 @@ __marimo__/
 /supabase/.env.*
 
 /.env
+/node_modules/

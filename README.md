@@ -16,4 +16,4 @@ python scripts/build.py --site-url https://your-public-site.example
 
 Use the final public URL, including a repository path if the site is hosted there. `public/social.json` holds the optional social account URLs. The footer renders only valid HTTPS links from that file.
 
-Backend context and proposed integration boundaries are in [`handoff.md`](handoff.md).
+Backend API source is in `functions/`; Supabase schema migrations are in `supabase/migrations/`.

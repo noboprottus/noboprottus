@@ -244,3 +244,9 @@ __marimo__/
 *.age
 !/.env.example
 
+
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env
+/supabase/.env.*
+

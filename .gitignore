@@ -242,3 +242,4 @@ __marimo__/
 /supabase/.env
 /supabase/.env.*
 
+/.env

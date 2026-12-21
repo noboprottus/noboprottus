@@ -161,9 +161,19 @@ test("gallery returns absolute Supabase Storage URLs and bilingual text", async 
 
 test("public content failures do not reveal upstream details", async () => {
   globalThis.fetch = async () => new Response("sensitive upstream details", { status: 503 });
-  const response = await getEvents({ env: baseEnv });
+  const originalConsoleError = console.error;
+  const entries = [];
+  console.error = (...args) => entries.push(args.join(" "));
+  let response;
+  try {
+    response = await getEvents({ env: baseEnv });
+  } finally {
+    console.error = originalConsoleError;
+  }
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { error: "server_error" });
+  assert.deepEqual(entries, ["backend_failure scope=events code=supabase_query_failed upstream_status=503"]);
+  assert.doesNotMatch(entries.join(" "), /sensitive upstream details/);
 });
 
 test("contact verifies Turnstile before inserting and returns no submitted data", async () => {

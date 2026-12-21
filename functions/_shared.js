@@ -34,12 +34,16 @@ export function serverError() {
 
 export function logServerError(scope, error) {
   let code = SAFE_ERROR_CODES.get(error instanceof Error ? error.message : "");
+  const upstreamStatus = error?.upstreamStatus;
+  const statusSuffix = Number.isInteger(upstreamStatus) && upstreamStatus >= 100 && upstreamStatus <= 599
+    ? ` upstream_status=${upstreamStatus}`
+    : "";
   if (!code && error instanceof Error) {
     if (error.name === "AbortError" || error.name === "TimeoutError") code = "upstream_timeout";
     else if (error.name === "TypeError") code = "network_or_response_error";
     else if (error.name === "SyntaxError") code = "upstream_invalid_json";
   }
-  console.error(`backend_failure scope=${scope} code=${code ?? "unexpected_failure"}`);
+  console.error(`backend_failure scope=${scope} code=${code ?? "unexpected_failure"}${statusSuffix}`);
 }
 
 export function supabaseConfig(env) {
@@ -85,7 +89,11 @@ export async function selectPublishedRows(env, table, columns, order) {
     },
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) throw new Error("Supabase content query failed.");
+  if (!response.ok) {
+    const error = new Error("Supabase content query failed.");
+    error.upstreamStatus = response.status;
+    throw error;
+  }
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("Invalid Supabase response.");
   return rows;

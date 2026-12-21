@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { onRequestGet as getEvents } from "../functions/api/v1/events.js";
 import { onRequestGet as getGallery } from "../functions/api/v1/gallery.js";
 import { onRequestPost as postContact } from "../functions/api/v1/contact.js";
+import { logServerError } from "../functions/_shared.js";
 
 const baseEnv = {
   SUPABASE_URL: "https://project-ref.supabase.co",
@@ -18,6 +19,26 @@ beforeEach(() => {
 });
 afterEach(() => {
   globalThis.fetch = originalFetch;
+});
+
+test("server diagnostics log stable codes without error messages", () => {
+  const originalConsoleError = console.error;
+  const entries = [];
+  console.error = (...args) => entries.push(args.join(" "));
+  try {
+    logServerError("events", new Error("Missing Supabase server configuration."));
+    logServerError("gallery", new Error("secret-token-or-user-data"));
+    logServerError("contact", new TypeError("private upstream details"));
+  } finally {
+    console.error = originalConsoleError;
+  }
+
+  assert.deepEqual(entries, [
+    "backend_failure scope=events code=supabase_config_missing",
+    "backend_failure scope=gallery code=unexpected_failure",
+    "backend_failure scope=contact code=network_or_response_error",
+  ]);
+  assert.doesNotMatch(entries.join(" "), /secret-token-or-user-data|private upstream details/);
 });
 
 function contactRequest(overrides = {}) {

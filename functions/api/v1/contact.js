@@ -1,4 +1,4 @@
-import { jsonResponse, serverError, supabaseAuthHeaders, supabaseConfig } from "../../_shared.js";
+import { jsonResponse, logServerError, serverError, supabaseAuthHeaders, supabaseConfig } from "../../_shared.js";
 
 const MAX_BODY_BYTES = 8192;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -123,7 +123,8 @@ export async function onRequestPost({ request, env }) {
   let allowed;
   try {
     allowed = await checkRateLimit(request, env);
-  } catch {
+  } catch (error) {
+    logServerError("contact_rate_limit", error);
     return serverError();
   }
   if (!allowed) return jsonResponse({ error: "rate_limited" }, 429);
@@ -140,14 +141,16 @@ export async function onRequestPost({ request, env }) {
   let verified;
   try {
     verified = await verifyTurnstile(payload.token, env);
-  } catch {
+  } catch (error) {
+    logServerError("contact_turnstile", error);
     return serverError();
   }
   if (!verified) return jsonResponse({ error: "spam_check_failed" }, 400);
 
   try {
     await insertContactMessage(env, payload);
-  } catch {
+  } catch (error) {
+    logServerError("contact_insert", error);
     return serverError();
   }
   return jsonResponse({ ok: true }, 201);

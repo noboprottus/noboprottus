@@ -1,6 +1,21 @@
 const SUPABASE_TABLES = new Set(["events", "gallery_items"]);
 const STORAGE_BUCKET = "noboprottus-gallery";
 const PUBLIC_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
+const SAFE_ERROR_CODES = new Map([
+  ["Missing Supabase server configuration.", "supabase_config_missing"],
+  ["Invalid Supabase URL configuration.", "supabase_url_invalid"],
+  ["Supabase content query failed.", "supabase_query_failed"],
+  ["Invalid Supabase response.", "supabase_response_invalid"],
+  ["Invalid gallery storage path.", "gallery_path_invalid"],
+  ["Missing rate limit binding.", "rate_limit_binding_missing"],
+  ["Missing client address binding input.", "client_address_missing"],
+  ["Invalid rate limit response.", "rate_limit_response_invalid"],
+  ["Missing Turnstile secret.", "turnstile_secret_missing"],
+  ["Missing Turnstile hostname.", "turnstile_hostname_missing"],
+  ["Turnstile verification service failed.", "turnstile_service_failed"],
+  ["Turnstile configuration failed.", "turnstile_config_failed"],
+  ["Supabase insert failed.", "supabase_insert_failed"],
+]);
 
 export function jsonResponse(payload, status = 200, cacheControl = "no-store") {
   return new Response(JSON.stringify(payload), {
@@ -15,6 +30,16 @@ export function jsonResponse(payload, status = 200, cacheControl = "no-store") {
 
 export function serverError() {
   return jsonResponse({ error: "server_error" }, 500);
+}
+
+export function logServerError(scope, error) {
+  let code = SAFE_ERROR_CODES.get(error instanceof Error ? error.message : "");
+  if (!code && error instanceof Error) {
+    if (error.name === "AbortError" || error.name === "TimeoutError") code = "upstream_timeout";
+    else if (error.name === "TypeError") code = "network_or_response_error";
+    else if (error.name === "SyntaxError") code = "upstream_invalid_json";
+  }
+  console.error(`backend_failure scope=${scope} code=${code ?? "unexpected_failure"}`);
 }
 
 export function supabaseConfig(env) {

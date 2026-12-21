@@ -1,4 +1,4 @@
-import { jsonResponse, publicImageUrl, PUBLIC_CACHE_CONTROL, selectPublishedRows, serverError } from "../../_shared.js";
+import { jsonResponse, logServerError, publicImageUrl, PUBLIC_CACHE_CONTROL, selectPublishedRows, serverError } from "../../_shared.js";
 
 export async function onRequestGet({ env }) {
   try {
@@ -20,7 +20,8 @@ export async function onRequestGet({ env }) {
       return item;
     });
     return jsonResponse({ items }, 200, PUBLIC_CACHE_CONTROL);
-  } catch {
+  } catch (error) {
+    logServerError("gallery", error);
     return serverError();
   }
 }

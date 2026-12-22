@@ -8,6 +8,7 @@ import { logServerError } from "../functions/_shared.js";
 const baseEnv = {
   SUPABASE_URL: "https://project-ref.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.test-signature",
+  CONTACT_RATE_LIMIT_HMAC_KEY: "contact-rate-limit-test-secret-32-bytes-minimum",
   TURNSTILE_SECRET_KEY: "turnstile-test-secret",
   TURNSTILE_HOSTNAME: "noboprottus.devs.surf",
   CONTACT_RATE_LIMIT: { limit: async () => ({ success: true }) },
@@ -29,6 +30,7 @@ test("server diagnostics log stable codes without error messages", () => {
     logServerError("events", new Error("Missing Supabase server configuration."));
     logServerError("gallery", new Error("secret-token-or-user-data"));
     logServerError("contact", new TypeError("private upstream details"));
+    logServerError("contact_rate_limit", new Error("Missing contact rate-limit HMAC secret."));
   } finally {
     console.error = originalConsoleError;
   }
@@ -37,6 +39,7 @@ test("server diagnostics log stable codes without error messages", () => {
     "backend_failure scope=events code=supabase_config_missing",
     "backend_failure scope=gallery code=unexpected_failure",
     "backend_failure scope=contact code=network_or_response_error",
+    "backend_failure scope=contact_rate_limit code=rate_limit_hmac_secret_missing",
   ]);
   assert.doesNotMatch(entries.join(" "), /secret-token-or-user-data|private upstream details/);
 });
@@ -334,7 +337,15 @@ test("Pages contact requests use a private Supabase-backed limiter when no Worke
       assert.equal(init.headers.authorization, `Bearer ${baseEnv.SUPABASE_SERVICE_ROLE_KEY}`);
       const { p_client_hash: clientHash } = JSON.parse(init.body);
       assert.match(clientHash, /^[0-9a-f]{64}$/u);
-      assert.notEqual(clientHash, "192.0.2.9");
+      const key = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(baseEnv.CONTACT_RATE_LIMIT_HMAC_KEY),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"],
+      );
+      const expected = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("192.0.2.9")));
+      assert.equal(clientHash, Array.from(expected, (byte) => byte.toString(16).padStart(2, "0")).join(""));
       return Response.json(true);
     }
     if (target.hostname === "challenges.cloudflare.com") {
@@ -366,6 +377,18 @@ test("Supabase-backed contact rate limiting blocks before Turnstile or insert", 
   assert.equal(response.status, 429);
   assert.deepEqual(await response.json(), { error: "rate_limited" });
   assert.deepEqual(requests, ["/rest/v1/rpc/consume_contact_rate_limit"]);
+});
+
+test("Pages contact rate limiting fails closed when its dedicated HMAC secret is absent", async () => {
+  globalThis.fetch = async () => {
+    throw new Error("No upstream request should happen without the HMAC secret.");
+  };
+  const env = { ...baseEnv };
+  delete env.CONTACT_RATE_LIMIT;
+  delete env.CONTACT_RATE_LIMIT_HMAC_KEY;
+  const response = await postContact(contactContext(contactRequest(), env));
+  assert.equal(response.status, 500);
+  assert.deepEqual(await response.json(), { error: "server_error" });
 });
 
 test("contact rejects a Turnstile token that did not verify", async () => {

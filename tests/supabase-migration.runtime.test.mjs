@@ -95,10 +95,12 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
         has_table_privilege('service_role', 'public.contact_messages', 'insert') as service_inserts_contacts,
         has_table_privilege('service_role', 'public.contact_messages', 'select') as service_reads_contacts,
         has_table_privilege('anon', 'public.contact_rate_limits', 'select') as anon_reads_rate_limits,
+        has_table_privilege('authenticated', 'public.contact_rate_limits', 'select') as authenticated_reads_rate_limits,
         has_function_privilege('anon', 'public.consume_contact_rate_limit(text)', 'execute') as anon_calls_rate_limiter,
+        has_function_privilege('authenticated', 'public.consume_contact_rate_limit(text)', 'execute') as authenticated_calls_rate_limiter,
         has_function_privilege('service_role', 'public.consume_contact_rate_limit(text)', 'execute') as service_calls_rate_limiter
     `);
-    assert.deepEqual(Object.values(privileges.rows[0]), [true, false, false, true, false, false, false, true]);
+    assert.deepEqual(Object.values(privileges.rows[0]), [true, false, false, true, false, false, false, false, false, true]);
 
     const clientHash = "a".repeat(64);
     for (let requestNumber = 1; requestNumber <= 5; requestNumber += 1) {

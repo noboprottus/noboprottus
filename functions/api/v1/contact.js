@@ -71,9 +71,13 @@ async function checkRateLimit(request, env) {
   }
 
   const config = supabaseConfig(env);
+  const hmacSecret = env?.CONTACT_RATE_LIMIT_HMAC_KEY;
+  if (typeof hmacSecret !== "string" || hmacSecret.length < 32) {
+    throw new Error("Missing contact rate-limit HMAC secret.");
+  }
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(config.key),
+    new TextEncoder().encode(hmacSecret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],

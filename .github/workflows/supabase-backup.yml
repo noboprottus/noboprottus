@@ -23,10 +23,19 @@ jobs:
         with:
           version: 3.2.0
 
-      - name: Install age
+      - name: Install age 1.4.0
+        shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install --yes --no-install-recommends age
+          set -euo pipefail
+          archive="$RUNNER_TEMP/age-v1.4.0-linux-amd64.tar.gz"
+          curl -fsSL \
+            https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz \
+            --output "$archive"
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/age/age" /usr/local/bin/age
+          sudo install -m 0755 "$RUNNER_TEMP/age/age-keygen" /usr/local/bin/age-keygen
+          age --version
 
       - name: Dump, encrypt, and prepare artifact
         id: dump

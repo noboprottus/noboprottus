@@ -17,6 +17,9 @@ test("keep-alive runs twice a week and supports current and legacy public keys",
 test("backup excludes contact rows and expires encrypted artifacts before 90 days", () => {
   assert.match(backup, /cron: "41 9 \* \* 0"/);
   assert.match(backup, /--exclude public\.contact_messages/);
+  assert.match(backup, /age-v1\.4\.0-linux-amd64\.tar\.gz/);
+  assert.match(backup, /sha256sum --check/);
+  assert.doesNotMatch(backup, /apt-get install .*\bage\b/);
   assert.match(backup, /age --encrypt/);
   assert.match(backup, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(backup, /retention-days: 30/);

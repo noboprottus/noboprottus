@@ -324,6 +324,50 @@ test("contact rejects a filled honeypot", async () => {
   assert.deepEqual(await response.json(), { error: "spam_check_failed" });
 });
 
+test("Pages contact requests use a private Supabase-backed limiter when no Worker binding exists", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    const target = new URL(url);
+    calls.push(target.pathname);
+    if (target.pathname === "/rest/v1/rpc/consume_contact_rate_limit") {
+      assert.equal(init.method, "POST");
+      assert.equal(init.headers.authorization, `Bearer ${baseEnv.SUPABASE_SERVICE_ROLE_KEY}`);
+      const { p_client_hash: clientHash } = JSON.parse(init.body);
+      assert.match(clientHash, /^[0-9a-f]{64}$/u);
+      assert.notEqual(clientHash, "192.0.2.9");
+      return Response.json(true);
+    }
+    if (target.hostname === "challenges.cloudflare.com") {
+      return Response.json({ success: true, hostname: "noboprottus.devs.surf" });
+    }
+    assert.equal(target.pathname, "/rest/v1/contact_messages");
+    return new Response(null, { status: 201 });
+  };
+  const env = { ...baseEnv };
+  delete env.CONTACT_RATE_LIMIT;
+  const response = await postContact(contactContext(contactRequest(), env));
+  assert.equal(response.status, 201);
+  assert.deepEqual(calls, [
+    "/rest/v1/rpc/consume_contact_rate_limit",
+    "/turnstile/v0/siteverify",
+    "/rest/v1/contact_messages",
+  ]);
+});
+
+test("Supabase-backed contact rate limiting blocks before Turnstile or insert", async () => {
+  const requests = [];
+  globalThis.fetch = async (url) => {
+    requests.push(new URL(url).pathname);
+    return Response.json(false);
+  };
+  const env = { ...baseEnv };
+  delete env.CONTACT_RATE_LIMIT;
+  const response = await postContact(contactContext(contactRequest(), env));
+  assert.equal(response.status, 429);
+  assert.deepEqual(await response.json(), { error: "rate_limited" });
+  assert.deepEqual(requests, ["/rest/v1/rpc/consume_contact_rate_limit"]);
+});
+
 test("contact rejects a Turnstile token that did not verify", async () => {
   globalThis.fetch = async () => Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] });
   const response = await postContact(contactContext(contactRequest()));

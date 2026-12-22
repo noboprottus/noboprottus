@@ -7,7 +7,7 @@ const SAFE_ERROR_CODES = new Map([
   ["Supabase content query failed.", "supabase_query_failed"],
   ["Invalid Supabase response.", "supabase_response_invalid"],
   ["Invalid gallery storage path.", "gallery_path_invalid"],
-  ["Missing rate limit binding.", "rate_limit_binding_missing"],
+  ["Supabase contact rate-limit query failed.", "supabase_rate_limit_query_failed"],
   ["Missing client address binding input.", "client_address_missing"],
   ["Invalid rate limit response.", "rate_limit_response_invalid"],
   ["Missing Turnstile secret.", "turnstile_secret_missing"],

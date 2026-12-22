@@ -59,14 +59,45 @@ function validatePayload(value) {
 }
 
 async function checkRateLimit(request, env) {
-  if (!env?.CONTACT_RATE_LIMIT || typeof env.CONTACT_RATE_LIMIT.limit !== "function") {
-    throw new Error("Missing rate limit binding.");
-  }
   const clientIp = request.headers.get("cf-connecting-ip");
   if (!clientIp || clientIp.length > 64) throw new Error("Missing client address binding input.");
-  const result = await env.CONTACT_RATE_LIMIT.limit({ key: `contact:${clientIp}` });
-  if (typeof result?.success !== "boolean") throw new Error("Invalid rate limit response.");
-  return result.success;
+
+  // Keep an optional binding for non-Pages Workers, but Pages production uses
+  // the Postgres RPC because Pages Functions do not support rate-limit bindings.
+  if (env?.CONTACT_RATE_LIMIT && typeof env.CONTACT_RATE_LIMIT.limit === "function") {
+    const result = await env.CONTACT_RATE_LIMIT.limit({ key: `contact:${clientIp}` });
+    if (typeof result?.success !== "boolean") throw new Error("Invalid rate limit response.");
+    return result.success;
+  }
+
+  const config = supabaseConfig(env);
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(config.key),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(clientIp)));
+  const clientHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const response = await fetch(new URL("/rest/v1/rpc/consume_contact_rate_limit", config.origin), {
+    method: "POST",
+    headers: {
+      ...supabaseAuthHeaders(config),
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({ p_client_hash: clientHash }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) {
+    const error = new Error("Supabase contact rate-limit query failed.");
+    error.upstreamStatus = response.status;
+    throw error;
+  }
+  const allowed = await response.json();
+  if (typeof allowed !== "boolean") throw new Error("Invalid rate limit response.");
+  return allowed;
 }
 
 async function verifyTurnstile(token, env) {

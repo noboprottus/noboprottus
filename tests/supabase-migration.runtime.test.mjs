@@ -4,10 +4,12 @@ import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
 const migrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
+const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
 const pgCronStatement = "create extension if not exists pg_cron with schema pg_catalog;";
 
 test("Supabase migration executes and enforces schema rules in PostgreSQL", async () => {
   let migration = await readFile(migrationUrl, "utf8");
+  const rateLimitMigration = await readFile(rateLimitMigrationUrl, "utf8");
   assert.equal(migration.split(pgCronStatement).length - 1, 1);
 
   // PGlite is PostgreSQL WASM and does not ship Supabase Storage or pg_cron.
@@ -54,6 +56,7 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
     `);
 
     await db.exec(migration);
+    await db.exec(rateLimitMigration);
 
     const tables = await db.query(`
       select relname, relrowsecurity
@@ -61,12 +64,14 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
       where oid in (
         'public.events'::regclass,
         'public.gallery_items'::regclass,
-        'public.contact_messages'::regclass
+        'public.contact_messages'::regclass,
+        'public.contact_rate_limits'::regclass
       )
       order by relname
     `);
     assert.deepEqual(tables.rows.map((row) => [row.relname, row.relrowsecurity]), [
       ["contact_messages", true],
+      ["contact_rate_limits", true],
       ["events", true],
       ["gallery_items", true],
     ]);
@@ -88,9 +93,23 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
         has_table_privilege('anon', 'public.events', 'insert') as anon_inserts_events,
         has_table_privilege('anon', 'public.contact_messages', 'select') as anon_reads_contacts,
         has_table_privilege('service_role', 'public.contact_messages', 'insert') as service_inserts_contacts,
-        has_table_privilege('service_role', 'public.contact_messages', 'select') as service_reads_contacts
+        has_table_privilege('service_role', 'public.contact_messages', 'select') as service_reads_contacts,
+        has_table_privilege('anon', 'public.contact_rate_limits', 'select') as anon_reads_rate_limits,
+        has_function_privilege('anon', 'public.consume_contact_rate_limit(text)', 'execute') as anon_calls_rate_limiter,
+        has_function_privilege('service_role', 'public.consume_contact_rate_limit(text)', 'execute') as service_calls_rate_limiter
     `);
-    assert.deepEqual(Object.values(privileges.rows[0]), [true, false, false, true, false]);
+    assert.deepEqual(Object.values(privileges.rows[0]), [true, false, false, true, false, false, false, true]);
+
+    const clientHash = "a".repeat(64);
+    for (let requestNumber = 1; requestNumber <= 5; requestNumber += 1) {
+      const result = await db.query("select public.consume_contact_rate_limit($1) as allowed", [clientHash]);
+      assert.equal(result.rows[0].allowed, true, `request ${requestNumber} in the window should pass`);
+    }
+    const sixthRequest = await db.query("select public.consume_contact_rate_limit($1) as allowed", [clientHash]);
+    assert.equal(sixthRequest.rows[0].allowed, false, "the sixth request in a window should be rejected");
+    await db.exec(`update public.contact_rate_limits set window_started_at = now() - interval '61 seconds' where client_hash = '${clientHash}'`);
+    const nextWindow = await db.query("select public.consume_contact_rate_limit($1) as allowed", [clientHash]);
+    assert.equal(nextWindow.rows[0].allowed, true, "a new 60-second window should reset the counter");
 
     async function mustRejectCheckConstraint(label, sql) {
       let error;
@@ -168,8 +187,9 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
     assert.equal(cleanupJob.rows[0].jobname, "noboprottus-purge-contact-messages");
     assert.equal(cleanupJob.rows[0].schedule, "0 3 * * *");
     assert.match(cleanupJob.rows[0].command, /interval '90 days'/i);
+    assert.match(cleanupJob.rows[0].command, /contact_rate_limits/i);
 
-    await db.exec(migration);
+    await db.exec(rateLimitMigration);
     const rerun = await db.query("select count(*)::int as jobs from cron.job");
     assert.equal(rerun.rows[0].jobs, 1, "rerunning the migration must replace its cleanup job");
   } finally {

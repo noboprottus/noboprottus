@@ -70,7 +70,7 @@ Supabase's Security Advisor reports that leaked-password protection is disabled.
 ### Current operations check (2026-12-24)
 
 - Supabase MCP lists all six repository migrations. Security, performance, and health checks completed; leaked-password protection is the only reported issue.
-- GitHub Backend validation passed on `74f4d64` and the latest README-only commit `4fa104c` ([run 51618026876](https://github.com/noboprottus/noboprottus/actions/runs/51618026876)); both runs covered backend and migration tests, the site build, and Pages Functions compilation.
-- The scheduled Supabase keep-alive run passed on `main` ([run 51561604734](https://github.com/noboprottus/noboprottus/actions/runs/51561604734)). The latest successful encrypted backup run is [51332459862](https://github.com/noboprottus/noboprottus/actions/runs/51332459862); decrypt and restore remain unverified.
+- GitHub Backend validation run [51618288573](https://github.com/noboprottus/noboprottus/actions/runs/51618288573) passed on `4b45280`, including backend and migration tests, the site build, and Pages Functions compilation.
+- The scheduled Supabase keep-alive run passed on `main` ([run 51561604734](https://github.com/noboprottus/noboprottus/actions/runs/51561604734)). The backup workflow now also exports the `supabase_migrations` schema and data so future archives preserve migration history, following the [Supabase restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore#special-considerations). The latest successful archive ([run 51332459862](https://github.com/noboprottus/noboprottus/actions/runs/51332459862)) predates that change; decrypt and restore remain unverified.
 - Production GET checks return 200 for config, events, gallery, account, and contact routes. Member, application, and admin reads return 401 without a session.
 

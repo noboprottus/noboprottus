@@ -68,6 +68,8 @@ The bilingual profile page is live at `/profile` and `/bn/profile`; both clean U
 
 Successful sign-in, signup that returns an active session, and password recovery now route to `/profile`. The sign-in form shows an in-progress status, times out after 15 seconds, and leaves a retry message visible if authentication fails. Verified users can update their own display name. The profile API uses the user's JWT and the existing self-only RLS and column grant; no schema migration was needed.
 
+Every password field on the account page has an accessible Show/Hide control. Sign-in errors distinguish invalid credentials, unconfirmed email, failed CAPTCHA, rate limits, timeout, and network failure. The Cloudflare Turnstile widget is allowed on `noboprottus.devs.surf`; Supabase's public Auth settings do not expose the configured CAPTCHA secret, so a CAPTCHA-specific sign-in error should be checked against Supabase Dashboard → Authentication → Bot and Abuse Protection.
+
 Production smoke checks after deployment returned 200 for `/profile`, `/bn/profile`, `/profile.js`, `/profile.css`, `/account`, and `/api/v1/config`. Anonymous `GET /api/v1/profile` and `GET /api/v1/applications` returned 401. Signed-in sign-in and profile-save flows still need a real browser session and completed Turnstile check to verify end to end.
 
 Local verification passed: 73/73 tests, the English/Bengali build, and Wrangler 4.177.0 Pages Functions compilation. Profile route tests cover private reads, self-only display-name updates, unverified email, invalid input, and static page output. Account tests cover show/hide controls for sign-in, signup, and password reset, along with specific authentication error messages.

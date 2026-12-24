@@ -5,6 +5,7 @@ import { onRequestGet as getPublicConfig } from "../functions/api/v1/config.js";
 import { onRequestGet as getMember } from "../functions/api/v1/member.js";
 import { onRequestGet as getProfile, onRequestPatch as patchProfile } from "../functions/api/v1/profile.js";
 import { onRequestPatch as patchAdminMembers } from "../functions/api/v1/admin/members.js";
+import { onRequestGet as getAdminContact } from "../functions/api/v1/admin/contact.js";
 import { onRequestPost as postAdminContent } from "../functions/api/v1/admin/content.js";
 import { onRequestPatch as patchAdminContent } from "../functions/api/v1/admin/content.js";
 
@@ -85,7 +86,7 @@ function profile(overrides = {}) {
   };
 }
 
-function installFetch({ authUser = user(), profiles = [profile()], applications = [], events = [], announcements = [], contentUpdateRows } = {}) {
+function installFetch({ authUser = user(), profiles = [profile()], applications = [], events = [], announcements = [], contactMessages = [], contentUpdateRows } = {}) {
   const calls = [];
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(input);
@@ -110,6 +111,7 @@ function installFetch({ authUser = user(), profiles = [profile()], applications 
       const targetUser = url.searchParams.get("user_id")?.slice(3);
       return Response.json(targetUser ? applications.filter((row) => row.user_id === targetUser) : applications);
     }
+    if (url.pathname === "/rest/v1/contact_messages") return Response.json(contactMessages);
     if (url.pathname === "/rest/v1/rpc/review_join_application" || url.pathname === "/rest/v1/rpc/admin_update_member_profile") {
       return new Response(null, { status: 204 });
     }
@@ -126,6 +128,43 @@ function installFetch({ authUser = user(), profiles = [profile()], applications 
   };
   return calls;
 }
+
+test("contact inbox is restricted to verified executive admins and returns only recent fields", async () => {
+  const deniedCases = [
+    { authUser: null, expectedStatus: 401 },
+    { authUser: user({ email_confirmed_at: null }), profiles: [profile({ role: "admin_executive", approval_status: "approved" })], expectedStatus: 403 },
+    { profiles: [profile({ role: "admin_executive", approval_status: "pending" })], expectedStatus: 403 },
+    { profiles: [profile({ role: "department_head", approval_status: "approved" })], expectedStatus: 403 },
+  ];
+
+  for (const options of deniedCases) {
+    const calls = installFetch(options);
+    const response = await getAdminContact({ request: makeRequest("/api/v1/admin/contact"), env });
+    assert.equal(response.status, options.expectedStatus);
+    assert.equal(calls.some((call) => call.url.pathname === "/rest/v1/contact_messages"), false);
+  }
+
+  const contactMessage = {
+    id: "40000000-0000-4000-8000-000000000001",
+    name: "Visitor",
+    email: "visitor@example.org",
+    subject: "Question",
+    message: "Please contact me.",
+    locale: "en",
+    created_at: "2026-12-25T00:00:00Z",
+  };
+  const calls = installFetch({
+    profiles: [profile({ role: "admin_executive", approval_status: "approved" })],
+    contactMessages: [contactMessage],
+  });
+  const response = await getAdminContact({ request: makeRequest("/api/v1/admin/contact"), env });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { messages: [contactMessage] });
+  const query = calls.find((call) => call.url.pathname === "/rest/v1/contact_messages");
+  assert.equal(query.url.searchParams.get("limit"), "200");
+  assert.equal(query.url.searchParams.get("order"), "created_at.desc,id.asc");
+  assert.equal(query.init.headers.apikey, env.SUPABASE_SERVICE_ROLE_KEY);
+});
 
 test("members can read their own profile and update only their display name", async () => {
   const calls = installFetch();

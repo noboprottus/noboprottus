@@ -37,6 +37,9 @@
 .data-card { padding: var(--space-2); border: 1px solid rgba(20, 33, 61, .5); background: #fffdf9; }
 .data-card h5 { margin: 0 0 var(--space-1); font-size: var(--text-20); }
 .data-card p { margin: 0 0 var(--space-1); }
+.contact-inbox-note { margin: 0 0 var(--space-2); }
+.contact-message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.contact-message-card .button { margin-top: var(--space-1); }
 .data-meta { color: #34415a; font-size: .9em; }
 .staff-workspace { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 2px solid var(--indigo); }
 .staff-panel { margin-top: var(--space-3); }

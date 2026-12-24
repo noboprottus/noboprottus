@@ -45,6 +45,13 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       noApplications: "No applications to review.",
       noMembers: "No member profiles found.",
       noContent: "No content records found.",
+      noContactMessages: "No contact messages have arrived.",
+      contactInboxFailed: "Contact messages could not be loaded.",
+      contactFrom: "From",
+      contactReceived: "Received",
+      contactReply: "Reply by email",
+      contactEnglish: "English",
+      contactBengali: "Bengali",
       reviewSuccess: "Application review saved.",
       reviewFailed: "Could not save the application review.",
       contentSaved: "Content saved.",
@@ -113,6 +120,13 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       noApplications: "পর্যালোচনার জন্য কোনো আবেদন নেই।",
       noMembers: "কোনো সদস্য প্রোফাইল পাওয়া যায়নি।",
       noContent: "কোনো বিষয়বস্তু পাওয়া যায়নি।",
+      noContactMessages: "এখনো কোনো যোগাযোগের বার্তা আসেনি।",
+      contactInboxFailed: "যোগাযোগের বার্তা লোড করা যায়নি।",
+      contactFrom: "প্রেরক",
+      contactReceived: "পেয়েছেন",
+      contactReply: "ইমেইলে উত্তর দিন",
+      contactEnglish: "ইংরেজি",
+      contactBengali: "বাংলা",
       reviewSuccess: "আবেদনের সিদ্ধান্ত সংরক্ষিত হয়েছে।",
       reviewFailed: "আবেদনের সিদ্ধান্ত সংরক্ষণ করা যায়নি।",
       contentSaved: "বিষয়বস্তু সংরক্ষিত হয়েছে।",
@@ -499,10 +513,46 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     });
   }
 
+  function contactReplyUrl(email, subject) {
+    if (typeof email !== "string") return "";
+    const separator = email.lastIndexOf("@");
+    if (separator < 1 || separator === email.length - 1) return "";
+    const localPart = email.slice(0, separator);
+    const domain = email.slice(separator + 1);
+    if (/[\r\n]/u.test(email)) return "";
+    return `mailto:${encodeURIComponent(localPart)}@${encodeURIComponent(domain)}?subject=${encodeURIComponent(`Re: ${subject || ""}`)}`;
+  }
+
+  function renderContactMessages(items) {
+    const target = $("#contact-messages-list");
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) {
+      return clearAndShow(target, message("noContactMessages"));
+    }
+    items.forEach((item) => {
+      const card = element("article", "data-card contact-message-card");
+      card.append(element("h5", "", item.subject || ""));
+      card.append(element("p", "data-meta", `${message("contactFrom")}: ${item.name || ""} · ${item.email || ""}`));
+      if (item.created_at) card.append(element("p", "data-meta", `${message("contactReceived")}: ${dateText(item.created_at)}`));
+      card.append(element("p", "contact-message-body", item.message || ""));
+      if (item.locale === "en" || item.locale === "bn") {
+        card.append(element("p", "data-meta", item.locale === "bn" ? message("contactBengali") : message("contactEnglish")));
+      }
+      const replyUrl = contactReplyUrl(item.email, item.subject);
+      if (replyUrl) {
+        const reply = element("a", "button button-secondary", message("contactReply"));
+        reply.href = replyUrl;
+        card.append(reply);
+      }
+      target.append(card);
+    });
+  }
+
   async function loadStaffWorkspace(role) {
     const staffStatus = $("#staff-status");
     const canManageMembers = role === "admin_executive";
     $("#member-management").hidden = !canManageMembers;
+    $("#contact-management").hidden = !canManageMembers;
     $("#content-management").hidden = false;
     const galleryForm = $("#gallery-create-form");
     if (galleryForm) galleryForm.hidden = !canManageMembers;
@@ -520,6 +570,14 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
         const data = await api("/api/v1/admin/members");
         renderApplications(data.applications);
         renderMembers(data.members);
+        try {
+          const inbox = await api("/api/v1/admin/contact");
+          renderContactMessages(inbox.messages);
+          showStatus($("#contact-inbox-status"), "");
+        } catch {
+          clearAndShow($("#contact-messages-list"), "");
+          showStatus($("#contact-inbox-status"), message("contactInboxFailed"));
+        }
       }
       const content = await api("/api/v1/admin/content");
       renderContent(content);

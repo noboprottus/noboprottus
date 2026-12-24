@@ -27,10 +27,12 @@ Backend API source is in `functions/`; Supabase schema migrations are in `supaba
 - `GET/PATCH /api/v1/profile` returns the signed-in user's profile and lets that user change only their display name.
 - `GET /api/v1/member` returns announcements and events after email verification and membership approval.
 - `/api/v1/admin/members` and `/api/v1/admin/content` enforce current database-backed staff roles on every request.
+- `GET /api/v1/admin/contact` returns recent contact submissions only to an approved, email-confirmed executive administrator.
 
 Browser code never receives or uses the Supabase server secret. Profile updates use the signed-in user's JWT and the existing self-only RLS policy plus column-level `display_name` permission. Staff roles and approval are checked by the server, and new Auth users start as pending general members regardless of user-supplied metadata.
 
 The private, noindex profile page is available at `/profile` and `/bn/profile` to signed-in accounts at every membership status. It shows the account email, role, join date, membership status, and the account's own application details. The sign-in form routes successful authentication directly to the profile and shows a pending message while the request runs.
+The account dashboard contains the staff workspace. Executive administrators can review membership applications and member access, manage content, and read recent contact submissions. Department heads can manage member-only announcements and events but cannot read contact submissions or manage member roles.
 
 ## Local checks
 
@@ -69,6 +71,8 @@ The bilingual profile page is live at `/profile` and `/bn/profile`; both clean U
 Successful sign-in, signup that returns an active session, and password recovery now route to `/profile`. The sign-in form shows an in-progress status, times out after 15 seconds, and leaves a retry message visible if authentication fails. Verified users can update their own display name. The profile API uses the user's JWT and the existing self-only RLS and column grant; no schema migration was needed.
 
 Every password field on the account page has an accessible Show/Hide control. Sign-in errors distinguish invalid credentials, unconfirmed email, failed CAPTCHA, rate limits, timeout, and network failure. The Cloudflare Turnstile widget is allowed on `noboprottus.devs.surf`; Supabase's public Auth settings do not expose the configured CAPTCHA secret, so a CAPTCHA-specific sign-in error should be checked against Supabase Dashboard → Authentication → Bot and Abuse Protection.
+
+The executive staff workspace now includes a private contact inbox. It reads the newest 200 messages through an admin-authenticated Pages Function and offers a direct email reply link. Contact messages remain inaccessible through the public Data API and continue to be removed by the existing 90-day cleanup job.
 
 Production smoke checks after deployment returned 200 for `/profile`, `/bn/profile`, `/profile.js`, `/profile.css`, `/account`, and `/api/v1/config`. Anonymous `GET /api/v1/profile` and `GET /api/v1/applications` returned 401. Signed-in sign-in and profile-save flows still need a real browser session and completed Turnstile check to verify end to end.
 

@@ -5,9 +5,9 @@ import { PGlite } from "@electric-sql/pglite";
 
 const baseMigrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
 const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
-const membershipMigrationUrl = new URL("../supabase/migrations/20261224000000_membership_auth.sql", import.meta.url);
-const combinedPoliciesMigrationUrl = new URL("../supabase/migrations/20261224010000_combine_authenticated_content_policies.sql", import.meta.url);
-const privateTablePoliciesMigrationUrl = new URL("../supabase/migrations/20261224020000_deny_client_access_to_private_tables.sql", import.meta.url);
+const membershipMigrationUrl = new URL("../supabase/migrations/20261223195318_membership_auth.sql", import.meta.url);
+const combinedPoliciesMigrationUrl = new URL("../supabase/migrations/20261223195505_combine_authenticated_content_policies.sql", import.meta.url);
+const privateTablePoliciesMigrationUrl = new URL("../supabase/migrations/20261223200023_deny_client_access_to_private_tables.sql", import.meta.url);
 const pgCronStatement = "create extension if not exists pg_cron with schema pg_catalog;";
 
 test("membership migration enforces profile, application, content, and admin access rules", async () => {

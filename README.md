@@ -31,13 +31,15 @@ Browser code never receives or uses the Supabase server secret. Staff roles and 
 
 ## Local checks
 
-Run the backend tests and build before deployment:
+Use Node.js 22.19.0 or later for the pinned Wrangler CLI. Run the backend tests and build before deployment:
 
 ```powershell
 npm ci
 npm test
 python scripts/build.py
 ```
+
+Wrangler is pinned at `4.177.0` in the development dependencies and backend validation workflow so local and CI Pages Functions builds use the same CLI.
 
 ## Cloudflare Pages configuration
 
@@ -76,3 +78,4 @@ Supabase's Security Advisor reports that leaked-password protection is disabled.
 
 - Recovery cron/runbook update commit `284c926` passed GitHub Backend validation ([run 51622667793](https://github.com/noboprottus/noboprottus/actions/runs/51622667793)).
 - First-admin bootstrap commit `88b3c99` passed GitHub Backend validation ([run 51624538041](https://github.com/noboprottus/noboprottus/actions/runs/51624538041)). CI covered backend and migration tests, both page builds, and Pages Functions compilation; it did not execute the owner bootstrap script against production.
+- Wrangler `4.36.0` was replaced with `4.177.0` after npm reported six high-severity advisories in the old CLI dependency tree. The updated dependency tree reports zero vulnerabilities; CI now uses the same version.

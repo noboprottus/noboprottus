@@ -2,10 +2,14 @@
   "name": "noboprottus-backend",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "test": "node --test"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3"
+    "@electric-sql/pglite": "0.6.3",
+    "wrangler": "4.177.0"
   }
 }

@@ -39,4 +39,4 @@ jobs:
         run: python scripts/build.py --site-url https://noboprottus.devs.surf
 
       - name: Compile Pages Functions
-        run: npx --yes wrangler@4.36.0 pages functions build functions --outdir .wrangler/functions
+        run: npx --yes wrangler@4.177.0 pages functions build functions --outdir .wrangler/functions

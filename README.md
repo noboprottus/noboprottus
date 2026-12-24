@@ -75,3 +75,4 @@ Supabase's Security Advisor reports that leaked-password protection is disabled.
 - Production GET checks return 200 for config, events, gallery, account, and contact routes. Member, application, and admin reads return 401 without a session.
 
 - Recovery cron/runbook update commit `284c926` passed GitHub Backend validation ([run 51622667793](https://github.com/noboprottus/noboprottus/actions/runs/51622667793)).
+- First-admin bootstrap commit `88b3c99` passed GitHub Backend validation ([run 51624538041](https://github.com/noboprottus/noboprottus/actions/runs/51624538041)). CI covered backend and migration tests, both page builds, and Pages Functions compilation; it did not execute the owner bootstrap script against production.

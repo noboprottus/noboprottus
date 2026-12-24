@@ -95,3 +95,8 @@ test("every account password field has an accessible show and hide control", asy
     assert.match(account, new RegExp(`<button[^>]*data-password-toggle[^>]*aria-controls="${id}"[^>]*aria-pressed="false"`, "u"));
   }
 });
+
+test("Google Search Console verification file is published at the site root", async () => {
+  const verification = await readFile(path.join(publicRoot, "google15a0c141a24915c5.html"), "utf8");
+  assert.equal(verification.trim(), "google-site-verification: google15a0c141a24915c5.html");
+});

@@ -190,10 +190,6 @@ def main() -> None:
         ])
         (OUTPUT / old_name).unlink(missing_ok=True)
         (OUTPUT / "bn" / old_name).unlink(missing_ok=True)
-    redirects.extend([
-        "/profile /profile.html 200",
-        "/bn/profile /bn/profile.html 200",
-    ])
     (OUTPUT / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8", newline="\n")
     print(f"Built {len(PAGE_FILES) + len(PRIVATE_PAGE_FILES)} pages in English and Bengali into {OUTPUT}.")
     if not base_url:

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://noboprottus.devs.surf/</loc></url>
-  <url><loc>https://noboprottus.devs.surf/about.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/departments.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/events.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/contact.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/account.html</loc></url>
+  <url><loc>https://noboprottus.devs.surf/about</loc></url>
+  <url><loc>https://noboprottus.devs.surf/departments</loc></url>
+  <url><loc>https://noboprottus.devs.surf/events</loc></url>
+  <url><loc>https://noboprottus.devs.surf/contact</loc></url>
+  <url><loc>https://noboprottus.devs.surf/account</loc></url>
   <url><loc>https://noboprottus.devs.surf/bn/</loc></url>
-  <url><loc>https://noboprottus.devs.surf/bn/about.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/bn/departments.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/bn/events.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/bn/contact.html</loc></url>
-  <url><loc>https://noboprottus.devs.surf/bn/account.html</loc></url>
+  <url><loc>https://noboprottus.devs.surf/bn/about</loc></url>
+  <url><loc>https://noboprottus.devs.surf/bn/departments</loc></url>
+  <url><loc>https://noboprottus.devs.surf/bn/events</loc></url>
+  <url><loc>https://noboprottus.devs.surf/bn/contact</loc></url>
+  <url><loc>https://noboprottus.devs.surf/bn/account</loc></url>
 </urlset>

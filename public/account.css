@@ -10,6 +10,11 @@
 .account-panel input, .account-panel textarea, .content-form input, .content-form textarea, .content-form select {
   width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--indigo); border-radius: 0; background: #fffdf9; color: var(--indigo); font: inherit;
 }
+.password-control { position: relative; min-width: 0; }
+.account-panel .password-control input { padding-right: 132px; }
+.password-toggle { position: absolute; top: 4px; right: 4px; min-height: 40px; padding: 6px 10px; border: 0; background: transparent; color: var(--indigo); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.password-toggle:hover { color: var(--red); }
+.password-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
 .account-panel textarea, .content-form textarea { min-height: 120px; resize: vertical; }
 .account-panel .button, .content-form .button { justify-self: start; margin-top: var(--space-2); cursor: pointer; }
 .account-panel .button:disabled, .content-form .button:disabled { opacity: .65; cursor: wait; }

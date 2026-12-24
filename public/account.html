@@ -10,15 +10,15 @@
   <link rel="preload" href="assets/fonts/Alkatra-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="description" data-en="Sign in, apply to join, and view Noboprottus member updates." data-bn="নবপ্রত্যুষে যোগদানের আবেদন করুন, সাইন ইন করুন এবং সদস্যদের খবর দেখুন।" content="Sign in, apply to join, and view Noboprottus member updates.">
   <title data-en="Member account | Noboprottus" data-bn="সদস্য অ্যাকাউন্ট | নবপ্রত্যুষ">Member account | Noboprottus</title>
-  <link rel="canonical" href="https://noboprottus.devs.surf/account.html">
-<link rel="alternate" hreflang="en" href="https://noboprottus.devs.surf/account.html">
-<link rel="alternate" hreflang="bn" href="https://noboprottus.devs.surf/bn/account.html">
-<link rel="alternate" hreflang="x-default" href="https://noboprottus.devs.surf/account.html">
+  <link rel="canonical" href="https://noboprottus.devs.surf/account">
+<link rel="alternate" hreflang="en" href="https://noboprottus.devs.surf/account">
+<link rel="alternate" hreflang="bn" href="https://noboprottus.devs.surf/bn/account">
+<link rel="alternate" hreflang="x-default" href="https://noboprottus.devs.surf/account">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noboprottus">
 <meta property="og:title" content="Member account | Noboprottus">
 <meta property="og:description" content="Sign in, apply to join, and view Noboprottus member updates.">
-<meta property="og:url" content="https://noboprottus.devs.surf/account.html">
+<meta property="og:url" content="https://noboprottus.devs.surf/account">
 <meta property="og:image" content="https://noboprottus.devs.surf/noboprottus-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Member account | Noboprottus">
@@ -83,7 +83,10 @@
             <label for="signin-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
             <input id="signin-email" name="email" type="email" autocomplete="username" maxlength="254" required>
             <label for="signin-password"><span class="en">Password</span><span class="bn" lang="bn">পাসওয়ার্ড</span></label>
-            <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+            <div class="password-control">
+              <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+              <button class="password-toggle" type="button" data-password-toggle aria-controls="signin-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
+            </div>
             <button class="button button-primary" type="submit"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></button>
             <p class="form-status" id="signin-status" role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
@@ -98,7 +101,10 @@
             <label for="signup-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
             <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
             <label for="signup-password"><span class="en">Password (at least 8 characters)</span><span class="bn" lang="bn">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></label>
-            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="password-control">
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <button class="password-toggle" type="button" data-password-toggle aria-controls="signup-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
+            </div>
             <button class="button button-primary" type="submit"><span class="en">Create account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></button>
             <p class="form-status" id="signup-status" role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
@@ -127,7 +133,10 @@
         <h3 class="heading" id="password-update-title"><span class="en">Choose a new password</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড দিন</span></h3>
         <form id="password-update-form">
           <label for="new-password"><span class="en">New password (at least 8 characters)</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></label>
-          <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <div class="password-control">
+            <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="new-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
+          </div>
           <button class="button button-primary" type="submit"><span class="en">Update password</span><span class="bn" lang="bn">পাসওয়ার্ড আপডেট করুন</span></button>
           <p class="form-status" id="password-update-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>

@@ -74,3 +74,24 @@ test("static pages have no inline script/style and local links resolve", async (
     }
   }
 });
+
+test("robots and sitemap expose public clean URLs and leave private profiles out", async () => {
+  const robots = await readFile(path.join(publicRoot, "robots.txt"), "utf8");
+  const sitemap = await readFile(path.join(publicRoot, "sitemap.xml"), "utf8");
+  const about = await readFile(path.join(publicRoot, "about.html"), "utf8");
+
+  assert.match(robots, /^User-agent: \*\nAllow: \/\nSitemap: https:\/\/noboprottus\.devs\.surf\/sitemap\.xml\n$/u);
+  assert.match(sitemap, /<loc>https:\/\/noboprottus\.devs\.surf\/about<\/loc>/u);
+  assert.match(sitemap, /<loc>https:\/\/noboprottus\.devs\.surf\/bn\/about<\/loc>/u);
+  assert.doesNotMatch(sitemap, /\.html|profile/u);
+  assert.match(about, /rel="canonical" href="https:\/\/noboprottus\.devs\.surf\/about"/u);
+  assert.match(about, /hreflang="bn" href="https:\/\/noboprottus\.devs\.surf\/bn\/about"/u);
+});
+
+test("every account password field has an accessible show and hide control", async () => {
+  const account = await readFile(path.join(publicRoot, "account.html"), "utf8");
+  for (const id of ["signin-password", "signup-password", "new-password"]) {
+    assert.match(account, new RegExp(`<input id="${id}"[^>]*type="password"`, "u"));
+    assert.match(account, new RegExp(`<button[^>]*data-password-toggle[^>]*aria-controls="${id}"[^>]*aria-pressed="false"`, "u"));
+  }
+});

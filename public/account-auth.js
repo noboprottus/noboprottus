@@ -16,3 +16,14 @@ export function parseAuthCallback(hash) {
     }
   };
 }
+
+export function classifySignInError(error) {
+  const code = typeof error?.code === "string" ? error.code.toLowerCase() : "";
+  if (error?.message === "captcha_required" || code.includes("captcha")) return "captcha";
+  if (code.includes("email") && code.includes("confirm")) return "unconfirmed";
+  if (error?.status === 429 || code.includes("rate_limit")) return "rate_limited";
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") return "timeout";
+  if (error?.status === 400 || error?.status === 401 || code.includes("invalid_credentials")) return "invalid_credentials";
+  if (error?.name === "TypeError") return "network";
+  return "failed";
+}

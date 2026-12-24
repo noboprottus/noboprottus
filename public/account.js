@@ -1,4 +1,4 @@
-import { parseAuthCallback } from "./account-auth.js";
+import { classifySignInError, parseAuthCallback } from "./account-auth.js";
 
 (() => {
   "use strict";
@@ -18,6 +18,12 @@ import { parseAuthCallback } from "./account-auth.js";
       loginSuccess: "Signed in.",
       loginWorking: "Signing in…",
       loginFailed: "Sign-in did not complete. Check your email and password, then try again. If the spam check expired, complete it again.",
+      loginInvalid: "That email and password did not match. Check the password or use Show password to review it.",
+      loginUnconfirmed: "Confirm your email address before signing in.",
+      loginCaptchaFailed: "The spam check could not be verified. Complete it again, then sign in.",
+      loginRateLimited: "There were too many sign-in attempts. Wait a little, then try again.",
+      loginTimedOut: "Sign-in took too long. Check your connection and try again.",
+      loginConnectionFailed: "The sign-in service could not be reached. Check your connection and try again.",
       signupFailed: "We could not create this account. Check the details or try another email address.",
       recoverySent: "If an account uses that address, a password reset link will arrive by email.",
       recoveryFailed: "We could not send a reset link. Please try again later.",
@@ -80,6 +86,12 @@ import { parseAuthCallback } from "./account-auth.js";
       loginSuccess: "সাইন ইন হয়েছে।",
       loginWorking: "সাইন ইন হচ্ছে…",
       loginFailed: "সাইন ইন সম্পন্ন হয়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন। স্প্যাম যাচাইয়ের মেয়াদ শেষ হলে আবার সম্পন্ন করুন।",
+      loginInvalid: "এই ইমেইল ও পাসওয়ার্ড মেলেনি। পাসওয়ার্ড দেখিয়ে আবার যাচাই করুন।",
+      loginUnconfirmed: "সাইন ইন করার আগে ইমেইল ঠিকানা যাচাই করুন।",
+      loginCaptchaFailed: "স্প্যাম যাচাই সম্পন্ন হয়নি। আবার যাচাই করে সাইন ইন করুন।",
+      loginRateLimited: "অনেকবার সাইন ইন চেষ্টা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
+      loginTimedOut: "সাইন ইন করতে বেশি সময় লাগছে। সংযোগ দেখে আবার চেষ্টা করুন।",
+      loginConnectionFailed: "সাইন ইন সেবায় সংযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
       signupFailed: "অ্যাকাউন্ট তৈরি করা যায়নি। তথ্য দেখুন বা অন্য ইমেইল ব্যবহার করুন।",
       recoverySent: "এই ঠিকানায় অ্যাকাউন্ট থাকলে ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।",
       recoveryFailed: "রিসেট লিংক পাঠানো যায়নি। পরে আবার চেষ্টা করুন।",
@@ -246,7 +258,13 @@ import { parseAuthCallback } from "./account-auth.js";
       signal: AbortSignal.timeout(15000)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error("auth_request_failed");
+    if (!response.ok) {
+      const error = new Error("auth_request_failed");
+      error.status = response.status;
+      const code = [data.error_code, data.code, data.error, data.message].find((value) => typeof value === "string");
+      if (code) error.code = code.toLowerCase();
+      throw error;
+    }
     return data;
   }
 
@@ -628,10 +646,31 @@ import { parseAuthCallback } from "./account-auth.js";
       const response = await authRequest("token?grant_type=password", { email: localizedField(form, "email"), password: localizedField(form, "password") }, "POST", "", true);
       saveSession(response);
       location.replace("/profile");
-    } catch {
-      showStatus($("#signin-status"), message("loginFailed"));
+    } catch (error) {
+      const statusKey = ({
+        captcha: "loginCaptchaFailed",
+        unconfirmed: "loginUnconfirmed",
+        rate_limited: "loginRateLimited",
+        timeout: "loginTimedOut",
+        invalid_credentials: "loginInvalid",
+        network: "loginConnectionFailed",
+        failed: "loginFailed"
+      })[classifySignInError(error)];
+      showStatus($("#signin-status"), message(statusKey));
       if (config?.turnstileSiteKey) showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
     } finally { setBusy(form, false); }
+  });
+
+  $$('[data-password-toggle]').forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.getAttribute("aria-controls"));
+      if (!(input instanceof HTMLInputElement)) return;
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      button.setAttribute("aria-pressed", String(visible));
+      $("[data-show-label]", button).hidden = visible;
+      $("[data-hide-label]", button).hidden = !visible;
+    });
   });
 
   $("#signup-form").addEventListener("submit", async (event) => {

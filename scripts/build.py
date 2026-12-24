@@ -77,8 +77,9 @@ def render_partial(partial: str, active_page: str | None = None) -> str:
 
 def seo_markup(base_url: str, relative_path: str, language: str, title: str, description: str) -> str:
     page_path = relative_path.removeprefix("bn/")
-    english_path = "" if page_path == "index.html" else page_path
-    bengali_path = "bn/" if page_path == "index.html" else "bn/" + page_path
+    clean_path = "" if page_path == "index.html" else page_path.removesuffix(".html")
+    english_path = clean_path
+    bengali_path = "bn/" if not clean_path else "bn/" + clean_path
     current_path = bengali_path if language == "bn" else english_path
     current_url = urljoin(base_url.rstrip("/") + "/", current_path)
     english_url = urljoin(base_url.rstrip("/") + "/", english_path)
@@ -167,8 +168,8 @@ def main() -> None:
             (directory / output_name).write_text(rendered, encoding="utf-8", newline="\n")
     sitemap = OUTPUT / "sitemap.xml"
     if base_url:
-        locations = [urljoin(base_url + "/", "" if name == "index.html" else name) for name in PAGE_FILES.values()]
-        locations += [urljoin(base_url + "/", "bn/" if name == "index.html" else "bn/" + name) for name in PAGE_FILES.values()]
+        locations = [urljoin(base_url + "/", "" if name == "index.html" else name.removesuffix(".html")) for name in PAGE_FILES.values()]
+        locations += [urljoin(base_url + "/", "bn/" if name == "index.html" else "bn/" + name.removesuffix(".html")) for name in PAGE_FILES.values()]
         entries = "\n".join(f"  <url><loc>{html.escape(location)}</loc></url>" for location in locations)
         sitemap.write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -180,6 +181,10 @@ def main() -> None:
         )
     elif sitemap.exists():
         sitemap.unlink()
+    robots_lines = ["User-agent: *", "Allow: /"]
+    if base_url:
+        robots_lines.append(f"Sitemap: {base_url}/sitemap.xml")
+    (OUTPUT / "robots.txt").write_text("\n".join(robots_lines) + "\n", encoding="utf-8", newline="\n")
     redirects = []
     for old_name, new_name in LEGACY_PAGE_REDIRECTS.items():
         english_target = "/" if new_name == "index.html" else "/" + new_name

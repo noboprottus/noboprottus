@@ -69,7 +69,7 @@ Supabase's Security Advisor reports that leaked-password protection is disabled.
 
 ### Current operations check (2026-12-24)
 
-- Supabase MCP lists all six repository migrations. Security, performance, and health checks completed; leaked-password protection is the only reported issue.
+- Fresh Supabase MCP checks list all six repository migrations and no health findings. Security reports one warning: leaked-password protection is disabled. Performance reports six unused indexes; production tables are still nearly empty, so usage is inconclusive and the indexes are retained. Aggregate state remains one confirmed Auth user with a pending general-member profile, zero approved admins, and zero applications.
 - GitHub Backend validation run [51619448488](https://github.com/noboprottus/noboprottus/actions/runs/51619448488) passed on `1a903e6`, including backend and migration tests, the site build, and Pages Functions compilation.
 - The scheduled Supabase keep-alive run passed on `main` ([run 51561604734](https://github.com/noboprottus/noboprottus/actions/runs/51561604734)). Backups now include `supabase_migrations` history, as described in the [Supabase restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore#special-considerations). The [recovery guide](backup-recovery.md) includes the separate retention cron recovery step. Backup run [51619608149](https://github.com/noboprottus/noboprottus/actions/runs/51619608149) succeeded on `main`, uploading a 14,258-byte encrypted artifact expiring 2027-01-23. Decryption and isolated restore remain unverified.
 - Production GET checks return 200 for config, events, gallery, account, and contact routes. Member, application, and admin reads return 401 without a session.

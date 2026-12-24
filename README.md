@@ -56,3 +56,12 @@ Set variables for the Production environment in the Pages project settings:
 Do not put Supabase secret/service-role keys, Turnstile secrets, or the HMAC key in `public/`, HTML, or browser JavaScript. Configure Supabase Auth email confirmation and allow `https://noboprottus.devs.surf/account.html` for signup and recovery redirects. If Auth CAPTCHA is enabled, select Turnstile in Supabase Auth settings and use the matching Turnstile secret; set its site key in Pages.
 
 The membership, authenticated-content, and explicit private-table deny-policy migrations have been applied through the connected Supabase MCP after local SQL tests. The live project currently has no Auth users, so no initial administrator can be provisioned yet. Once the owner creates and verifies the intended first staff account, it must be promoted through a controlled Supabase MCP operation; public signup never grants staff access. The foundation tables predated the recorded migration list, so inspect project migration history before running CLI migration pushes.
+
+## Current production release (2026-12-24)
+
+The current backend implementation comes from commit `aedaa05` on the `web` branch. The account and contact forms work at `/account` and `/contact`; Pages redirects the `.html` paths to these clean URLs. Old `noboprottus-*.html` paths redirect to the short names.
+
+The deployed runtime config returns only the Supabase URL, publishable key, and Turnstile site key. Anonymous member, application, and admin API requests return 401. Public Events and Gallery APIs return empty lists until approved content is added. A production request with a deliberately invalid Turnstile token returned 400 before any contact insert.
+
+The current local suite passes 64/64 tests, the Python page build passes, Wrangler 4.177.0 compiles the Pages Functions, and GitHub Backend validation passed. Supabase still has zero Auth users. Signup creates a pending member; protected member and staff features need the owner to create and verify the intended first account before controlled admin provisioning. A successful contact test stores a real message, so use it only when a real test submission is intended.
+

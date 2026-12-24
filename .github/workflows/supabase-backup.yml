@@ -62,7 +62,13 @@ jobs:
             --exclude storage.vector_indexes \
             --file "$backup_dir/data.sql"
 
-          tar -czf "${archive%.age}" -C "$backup_dir" roles.sql schema.sql data.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --schema supabase_migrations \
+            --file "$backup_dir/history_schema.sql"
+          supabase db dump --remote="$SUPABASE_DB_URL" --schema supabase_migrations \
+            --data-only --use-copy --file "$backup_dir/history_data.sql"
+
+          tar -czf "${archive%.age}" -C "$backup_dir" \
+            roles.sql schema.sql data.sql history_schema.sql history_data.sql
           age --encrypt --recipient "$AGE_RECIPIENT" --output "$archive" "${archive%.age}"
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
 

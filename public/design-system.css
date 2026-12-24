@@ -131,6 +131,16 @@ h3 { margin: 0 0 var(--space-2); font-size: var(--text-28); }
 .empty-text { margin: 0; }
 .empty-art { min-height: 200px; display: grid; place-items: center; padding: var(--space-3); background: var(--indigo); }
 .empty-art img { width: min(100%, 160px); padding: var(--space-1); background: var(--cream); }
+.public-event-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.public-content-card { min-width: 0; padding: var(--space-3); border: 1px solid var(--indigo); background: var(--cream); }
+.public-content-card .heading { margin: 0 0 var(--space-2); font-size: var(--text-28); }
+.public-content-card p { margin: 0 0 var(--space-2); }
+.public-content-meta { color: var(--indigo); font-weight: 600; }
+.public-gallery-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.public-gallery-card { min-width: 0; margin: 0; border: 1px solid var(--indigo); background: var(--cream); }
+.public-gallery-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--indigo); }
+.public-gallery-card p { margin: 0; padding: var(--space-2); }
+.public-content-error { padding: var(--space-3); border: 1px solid var(--indigo); background: var(--cream); }
 
 .contact-panel { max-width: 800px; padding: var(--space-4); border: 1px solid var(--indigo); }
 .contact-panel p { margin: 0 0 var(--space-3); font-size: var(--text-20); }
@@ -173,7 +183,7 @@ h3 { margin: 0 0 var(--space-2); font-size: var(--text-28); }
   .page-hero-inner .sunrise-art { min-height: 160px; padding: var(--space-2); }
   .page-hero-inner .sunrise-logo { width: min(100%, 120px); }
   .section { padding: var(--space-4) 0; }
-  .cards, .dept-grid, .event-empty, .faq-list { grid-template-columns: minmax(0, 1fr); }
+  .cards, .dept-grid, .event-empty, .faq-list, .public-event-list, .public-gallery-list { grid-template-columns: minmax(0, 1fr); }
   .cards { gap: var(--space-2); }
   .card { min-height: 0; }
   .callout { align-items: flex-start; flex-direction: column; }

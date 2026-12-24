@@ -12,18 +12,28 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site-src"
 OUTPUT = ROOT / "public"
 PAGE_FILES = {
-    "noboprottus-home.html": "index.html",
-    "noboprottus-about.html": "noboprottus-about.html",
-    "noboprottus-departments.html": "noboprottus-departments.html",
-    "noboprottus-events.html": "noboprottus-events.html",
-    "noboprottus-contact.html": "noboprottus-contact.html",
+    "home.html": "index.html",
+    "about.html": "about.html",
+    "departments.html": "departments.html",
+    "events.html": "events.html",
+    "contact.html": "contact.html",
+    "account.html": "account.html",
 }
 NAV_LINKS = {
     "HOME_HREF": "index.html",
-    "ABOUT_HREF": "noboprottus-about.html",
-    "DEPARTMENTS_HREF": "noboprottus-departments.html",
-    "EVENTS_HREF": "noboprottus-events.html",
-    "CONTACT_HREF": "noboprottus-contact.html",
+    "ABOUT_HREF": "about.html",
+    "DEPARTMENTS_HREF": "departments.html",
+    "EVENTS_HREF": "events.html",
+    "CONTACT_HREF": "contact.html",
+    "ACCOUNT_HREF": "account.html",
+}
+LEGACY_PAGE_REDIRECTS = {
+    "noboprottus-home.html": "index.html",
+    "noboprottus-about.html": "about.html",
+    "noboprottus-departments.html": "departments.html",
+    "noboprottus-events.html": "events.html",
+    "noboprottus-contact.html": "contact.html",
+    "noboprottus-account.html": "account.html",
 }
 
 
@@ -99,12 +109,12 @@ def build_page(source: str, output_name: str, language: str, header: str, footer
     if language == "bn":
         source = source.replace('lang="en" data-lang="en"', 'lang="bn" data-lang="bn"', 1)
         source = source.replace('<body data-lang="en">', '<body data-lang="bn">', 1)
-        source = source.replace('href="design-system.css"', 'href="../design-system.css"')
-        source = source.replace('href="noboprottus-mark.svg"', 'href="../noboprottus-mark.svg"')
-        source = source.replace('src="site.js"', 'src="../site.js"')
-        source = source.replace('src="noboprottus-mark.svg"', 'src="../noboprottus-mark.svg"')
-        source = source.replace('src="noboprottus-logo.svg"', 'src="../noboprottus-logo.svg"')
-        source = source.replace('href="assets/fonts/', 'href="../assets/fonts/')
+        source = re.sub(
+            r'(<(?:link|script|img)\b[^>]*?\b(?:href|src)=")(?!(?:/|#|[a-z][a-z\d+.-]*:))([^"]+)(")',
+            lambda match: match.group(1) + "../" + match.group(2) + match.group(3),
+            source,
+            flags=re.I,
+        )
         source = re.sub(
             r'(<meta\s+name="description"[^>]*\scontent=")[^"]*(")',
             lambda match: match.group(1) + html.escape(page_metadata(source, "bn")[1], quote=True) + match.group(2),
@@ -166,9 +176,17 @@ def main() -> None:
         )
     elif sitemap.exists():
         sitemap.unlink()
-    legacy_home = OUTPUT / "noboprottus-home.html"
-    if legacy_home.exists():
-        legacy_home.unlink()
+    redirects = []
+    for old_name, new_name in LEGACY_PAGE_REDIRECTS.items():
+        english_target = "/" if new_name == "index.html" else "/" + new_name
+        bengali_target = "/bn/" if new_name == "index.html" else "/bn/" + new_name
+        redirects.extend([
+            f"/{old_name} {english_target} 301",
+            f"/bn/{old_name} {bengali_target} 301",
+        ])
+        (OUTPUT / old_name).unlink(missing_ok=True)
+        (OUTPUT / "bn" / old_name).unlink(missing_ok=True)
+    (OUTPUT / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8", newline="\n")
     print(f"Built {len(PAGE_FILES)} pages in English and Bengali into {OUTPUT}.")
     if not base_url:
         print("Set NOBOPROTTUS_SITE_URL to add canonical, hreflang, Open Graph, and Twitter metadata.")

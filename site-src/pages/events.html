@@ -4,60 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="">
-  <script>
-    const routeLanguage = location.pathname.split("/").includes("bn") ? "bn" : "en";
-    document.documentElement.dataset.lang = routeLanguage;
-    document.documentElement.lang = routeLanguage;
-  </script>
   <link rel="icon" type="image/svg+xml" href="noboprottus-mark.svg">
   <link rel="preload" href="assets/fonts/AnekBangla-Latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/AnekBangla-Bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Alkatra-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="description" data-en="Updates about Noboprottus events and gallery." data-bn="নবপ্রত্যুষের অনুষ্ঠান ও গ্যালারির খবর।" content="Updates about Noboprottus events and gallery.">
   <title data-en="Events &amp; Gallery | Noboprottus" data-bn="অনুষ্ঠান ও গ্যালারি | নবপ্রত্যুষ">Events &amp; Gallery | Noboprottus</title>
-  <link rel="canonical" href="https://noboprottus.devs.surf/noboprottus-events.html">
-<link rel="alternate" hreflang="en" href="https://noboprottus.devs.surf/noboprottus-events.html">
-<link rel="alternate" hreflang="bn" href="https://noboprottus.devs.surf/bn/noboprottus-events.html">
-<link rel="alternate" hreflang="x-default" href="https://noboprottus.devs.surf/noboprottus-events.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Noboprottus">
-<meta property="og:title" content="Events &amp; Gallery | Noboprottus">
-<meta property="og:description" content="Updates about Noboprottus events and gallery.">
-<meta property="og:url" content="https://noboprottus.devs.surf/noboprottus-events.html">
-<meta property="og:image" content="https://noboprottus.devs.surf/noboprottus-share.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Events &amp; Gallery | Noboprottus">
-<meta name="twitter:description" content="Updates about Noboprottus events and gallery.">
-<meta name="twitter:image" content="https://noboprottus.devs.surf/noboprottus-share.png">
   <link rel="stylesheet" href="design-system.css">
 </head>
 <body data-lang="en">
   <div id="language-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
   <a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="bn" lang="bn">মূল বিষয়বস্তুতে যান</span></a>
-  <header class="top">
-    <div class="wrap nav">
-      <a class="brand" href="index.html">
-        <img src="noboprottus-mark.svg" alt="" aria-hidden="true">
-        <span class="wordmark">Noboprottus</span>
-      </a>
-      <div class="header-tools">
-        <div class="language" role="group" aria-label="Choose language">
-          <button type="button" data-language="en" aria-pressed="true">EN</button>
-          <button type="button" data-language="bn" lang="bn" aria-pressed="false">বাংলা</button>
-        </div>
-      </div>
-    </div>
-    <nav class="site-nav" aria-label="Site pages">
-      <div class="wrap site-nav-inner">
-        <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="noboprottus-about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="noboprottus-departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="noboprottus-events.html" aria-current="page"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="noboprottus-contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
-      </div>
-    </nav>
-  </header>
-
+  {{SITE_HEADER}}
 
 <main id="main">
   <section class="page-hero page-hero-inner" aria-labelledby="events-title">
@@ -74,7 +32,7 @@
     <div class="wrap">
       <p class="kicker"><span class="en">Events</span><span class="bn" lang="bn">অনুষ্ঠান</span></p>
       <h2 class="heading section-heading"><span class="en">Upcoming events</span><span class="bn" lang="bn">আসন্ন অনুষ্ঠান</span></h2>
-      <div class="event-empty">
+      <div class="event-empty" id="public-events">
         <div><h3 class="heading empty-title"><span class="en">No upcoming events are listed.</span><span class="bn" lang="bn">এখনো কোনো আসন্ন অনুষ্ঠান তালিকাভুক্ত নেই।</span></h3><p class="empty-text"><span class="en">Event details will appear here once they are confirmed.</span><span class="bn" lang="bn">অনুষ্ঠানের তথ্য নিশ্চিত হলে এখানে প্রকাশ করা হবে।</span></p></div>
         <div class="empty-art"><img src="noboprottus-mark.svg" alt="Noboprottus sunrise mark"></div>
       </div>
@@ -84,7 +42,7 @@
     <div class="wrap">
       <p class="kicker"><span class="en">Gallery</span><span class="bn" lang="bn">গ্যালারি</span></p>
       <h2 class="heading section-heading"><span class="en">Moments from our work</span><span class="bn" lang="bn">আমাদের কাজের কিছু মুহূর্ত</span></h2>
-      <div class="event-empty gallery-empty">
+      <div class="event-empty gallery-empty" id="public-gallery">
         <div><h3 class="heading empty-title"><span class="en">No gallery photos are available yet.</span><span class="bn" lang="bn">গ্যালারির জন্য এখনো কোনো ছবি নেই।</span></h3><p class="empty-text"><span class="en">Photos from our work will appear here when they are ready to share.</span><span class="bn" lang="bn">শেয়ার করার উপযোগী ছবি হলে এখানে প্রকাশ করা হবে।</span></p></div>
         <div class="empty-art"><img src="noboprottus-mark.svg" alt="Noboprottus sunrise mark"></div>
       </div>
@@ -93,30 +51,12 @@
   <section class="section dark-section">
     <div class="wrap callout">
       <div class="callout-copy"><p class="kicker"><span class="en">Next step</span><span class="bn" lang="bn">পরবর্তী পদক্ষেপ</span></p><h2 class="heading"><span class="en">Want to take part?</span><span class="bn" lang="bn">অংশ নিতে চান?</span></h2><p><span class="en">Explore the departments of Noboprottus.</span><span class="bn" lang="bn">নবপ্রত্যুষের বিভাগগুলো দেখুন।</span></p></div>
-      <a class="button button-primary" href="noboprottus-departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a>
+      <a class="button button-primary" href="departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a>
     </div>
   </section>
 </main>
-  <footer class="footer">
-    <div class="footer-inner wrap">
-      <a class="footer-brand" href="index.html">
-        <img src="noboprottus-mark.svg" alt="" aria-hidden="true">
-        <span>Noboprottus</span>
-      </a>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="noboprottus-about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="noboprottus-departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="noboprottus-events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="noboprottus-contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
-        <a href="noboprottus-contact.html#faq"><span class="en">FAQ</span><span class="bn" lang="bn">প্রশ্নোত্তর</span></a>
-      </nav>
-      <nav class="social-links" aria-label="Social media" hidden></nav>
-      <p class="footer-tagline"><span class="en">Good work starts together.</span><span class="bn" lang="bn">ভালো কাজ শুরু হয় একসাথে।</span></p>
-      <p class="footer-copyright">© Noboprottus</p>
-    </div>
-  </footer>
-
+  {{SITE_FOOTER}}
   <script src="site.js" defer></script>
+  <script src="events.js" defer></script>
 </body>
 </html>

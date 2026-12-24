@@ -4,32 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="">
-  <script>
-    const routeLanguage = location.pathname.split("/").includes("bn") ? "bn" : "en";
-    document.documentElement.dataset.lang = routeLanguage;
-    document.documentElement.lang = routeLanguage;
-  </script>
   <link rel="icon" type="image/svg+xml" href="noboprottus-mark.svg">
   <link rel="preload" href="assets/fonts/AnekBangla-Latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/AnekBangla-Bengali.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Alkatra-Subset.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="description" data-en="Contact information and common questions about Noboprottus." data-bn="নবপ্রত্যুষের যোগাযোগের তথ্য ও সাধারণ প্রশ্ন।" content="Contact information and common questions about Noboprottus.">
   <title data-en="Contact | Noboprottus" data-bn="যোগাযোগ | নবপ্রত্যুষ">Contact | Noboprottus</title>
-  <link rel="canonical" href="https://noboprottus.devs.surf/noboprottus-contact.html">
-<link rel="alternate" hreflang="en" href="https://noboprottus.devs.surf/noboprottus-contact.html">
-<link rel="alternate" hreflang="bn" href="https://noboprottus.devs.surf/bn/noboprottus-contact.html">
-<link rel="alternate" hreflang="x-default" href="https://noboprottus.devs.surf/noboprottus-contact.html">
+  <link rel="canonical" href="https://noboprottus.devs.surf/contact.html">
+<link rel="alternate" hreflang="en" href="https://noboprottus.devs.surf/contact.html">
+<link rel="alternate" hreflang="bn" href="https://noboprottus.devs.surf/bn/contact.html">
+<link rel="alternate" hreflang="x-default" href="https://noboprottus.devs.surf/contact.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noboprottus">
 <meta property="og:title" content="Contact | Noboprottus">
 <meta property="og:description" content="Contact information and common questions about Noboprottus.">
-<meta property="og:url" content="https://noboprottus.devs.surf/noboprottus-contact.html">
+<meta property="og:url" content="https://noboprottus.devs.surf/contact.html">
 <meta property="og:image" content="https://noboprottus.devs.surf/noboprottus-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact | Noboprottus">
 <meta name="twitter:description" content="Contact information and common questions about Noboprottus.">
 <meta name="twitter:image" content="https://noboprottus.devs.surf/noboprottus-share.png">
   <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="contact.css">
 </head>
 <body data-lang="en">
   <div id="language-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -50,10 +46,11 @@
     <nav class="site-nav" aria-label="Site pages">
       <div class="wrap site-nav-inner">
         <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="noboprottus-about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="noboprottus-departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="noboprottus-events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="noboprottus-contact.html" aria-current="page"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+        <a href="about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
+        <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
+        <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
+        <a href="contact.html" aria-current="page"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+        <a href="account.html"><span class="en">Join / Sign in</span><span class="bn" lang="bn">যোগ দিন / প্রবেশ</span></a>
       </div>
     </nav>
   </header>
@@ -76,7 +73,48 @@
       <h2 class="heading section-heading"><span class="en">Contact information</span><span class="bn" lang="bn">যোগাযোগের তথ্য</span></h2>
       <div class="contact-panel">
         <p><span class="en">Official contact details are not available yet. We’ll publish them here once they’re confirmed.</span><span class="bn" lang="bn">আনুষ্ঠানিক যোগাযোগের তথ্য এখনো পাওয়া যায়নি। নিশ্চিত হলে এখানে প্রকাশ করা হবে।</span></p>
-        <a class="button button-secondary" href="noboprottus-departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a>
+        <a class="button button-secondary" href="departments.html"><span class="en">Explore departments</span><span class="bn" lang="bn">বিভাগগুলো দেখুন</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="contact-form-section" aria-labelledby="contact-form-title">
+    <div class="wrap">
+      <p class="kicker"><span class="en">Send a message</span><span class="bn" lang="bn">বার্তা পাঠান</span></p>
+      <h2 class="heading section-heading" id="contact-form-title"><span class="en">We’re listening.</span><span class="bn" lang="bn">আমরা শুনছি।</span></h2>
+      <div class="contact-panel contact-form-panel">
+        <p class="contact-form-intro"><span class="en">Use this form to send a question or idea to Noboprottus. Your message is stored privately and automatically removed within 90 days.</span><span class="bn" lang="bn">নবপ্রত্যুষকে প্রশ্ন বা ধারণা জানাতে এই ফর্মটি ব্যবহার করুন। আপনার বার্তা ব্যক্তিগতভাবে সংরক্ষিত হবে এবং ৯০ দিনের মধ্যে স্বয়ংক্রিয়ভাবে মুছে ফেলা হবে।</span></p>
+        <form id="contact-form" class="contact-form" method="post" action="/api/v1/contact" novalidate>
+          <div class="contact-form-grid">
+            <div class="contact-field">
+              <label for="contact-name"><span class="en">Your name</span><span class="bn" lang="bn">আপনার নাম</span></label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-required="true">
+            </div>
+            <div class="contact-field">
+              <label for="contact-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-required="true">
+            </div>
+            <div class="contact-field contact-field-wide">
+              <label for="contact-subject"><span class="en">Subject</span><span class="bn" lang="bn">বিষয়</span></label>
+              <input id="contact-subject" name="subject" type="text" maxlength="150" required aria-required="true">
+            </div>
+            <div class="contact-field contact-field-wide">
+              <label for="contact-message"><span class="en">Message</span><span class="bn" lang="bn">বার্তা</span></label>
+              <textarea id="contact-message" name="message" rows="6" maxlength="2000" required aria-required="true"></textarea>
+            </div>
+          </div>
+          <div class="contact-honeypot" aria-hidden="true">
+            <label for="contact-website">Leave this field empty</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="contact-challenge-wrap">
+            <p id="contact-challenge-label" class="contact-challenge-label"><span class="en">Spam protection</span><span class="bn" lang="bn">স্প্যাম প্রতিরোধ</span></p>
+            <div id="contact-turnstile" aria-labelledby="contact-challenge-label"></div>
+          </div>
+          <div class="contact-submit-row">
+            <button class="button button-primary" type="submit" id="contact-submit" disabled><span class="en">Send message</span><span class="bn" lang="bn">বার্তা পাঠান</span></button>
+            <p id="contact-status" class="contact-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -103,7 +141,7 @@
   <section class="section dark-section">
     <div class="wrap callout">
       <div class="callout-copy"><p class="kicker"><span class="en">Next step</span><span class="bn" lang="bn">পরবর্তী পদক্ষেপ</span></p><h2 class="heading"><span class="en">See what we’re working on.</span><span class="bn" lang="bn">আমাদের কাজের খবর দেখুন।</span></h2><p><span class="en">Check the events and gallery page for updates.</span><span class="bn" lang="bn">খবরের জন্য অনুষ্ঠান ও গ্যালারি পাতা দেখুন।</span></p></div>
-      <a class="button button-primary" href="noboprottus-events.html"><span class="en">View events</span><span class="bn" lang="bn">অনুষ্ঠান দেখুন</span></a>
+      <a class="button button-primary" href="events.html"><span class="en">View events</span><span class="bn" lang="bn">অনুষ্ঠান দেখুন</span></a>
     </div>
   </section>
 </main>
@@ -115,11 +153,12 @@
       </a>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="noboprottus-about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="noboprottus-departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="noboprottus-events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="noboprottus-contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
-        <a href="noboprottus-contact.html#faq"><span class="en">FAQ</span><span class="bn" lang="bn">প্রশ্নোত্তর</span></a>
+        <a href="about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
+        <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
+        <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
+        <a href="contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+        <a href="account.html"><span class="en">Join / Sign in</span><span class="bn" lang="bn">যোগ দিন / প্রবেশ</span></a>
+        <a href="contact.html#faq"><span class="en">FAQ</span><span class="bn" lang="bn">প্রশ্নোত্তর</span></a>
       </nav>
       <nav class="social-links" aria-label="Social media" hidden></nav>
       <p class="footer-tagline"><span class="en">Good work starts together.</span><span class="bn" lang="bn">ভালো কাজ শুরু হয় একসাথে।</span></p>
@@ -128,5 +167,6 @@
   </footer>
 
   <script src="site.js" defer></script>
+  <script src="contact.js" defer></script>
 </body>
 </html>

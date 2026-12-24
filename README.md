@@ -17,3 +17,42 @@ python scripts/build.py --site-url https://your-public-site.example
 Use the final public URL, including a repository path if the site is hosted there. `public/social.json` holds the optional social account URLs. The footer renders only valid HTTPS links from that file.
 
 Backend API source is in `functions/`; Supabase schema migrations are in `supabase/migrations/`.
+
+## Backend routes
+
+- `GET /api/v1/config` returns only the browser-safe Supabase URL, publishable key, and Turnstile site key.
+- `GET /api/v1/events` and `GET /api/v1/gallery` return published public content.
+- `POST /api/v1/contact` validates Turnstile and applies a Supabase-backed rate limit before storing a message.
+- `GET/POST /api/v1/applications` lets a verified account view or submit its own membership application.
+- `GET /api/v1/member` returns announcements and events after email verification and membership approval.
+- `/api/v1/admin/members` and `/api/v1/admin/content` enforce current database-backed staff roles on every request.
+
+Browser code never receives or uses the Supabase server secret. Staff roles and approval are checked by the server, and new Auth users start as pending general members regardless of user-supplied metadata.
+
+## Local checks
+
+Run the backend tests and build before deployment:
+
+```powershell
+npm ci
+npm test
+python scripts/build.py
+```
+
+## Cloudflare Pages configuration
+
+Set variables for the Production environment in the Pages project settings:
+
+| Name | Type | Purpose |
+| --- | --- | --- |
+| `SUPABASE_URL` | Variable | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Variable | Browser-safe key returned by `/api/v1/config` |
+| `SUPABASE_SECRET_KEY` | Secret | Server-only key used by Pages Functions; a legacy service-role key is supported as fallback |
+| `TURNSTILE_SITE_KEY` | Variable | Public Cloudflare Turnstile widget key |
+| `TURNSTILE_SECRET_KEY` | Secret | Server-only Turnstile verification key |
+| `TURNSTILE_HOSTNAME` | Variable | Exact production hostname checked by the contact endpoint |
+| `CONTACT_RATE_LIMIT_HMAC_KEY` | Secret | Random, dedicated HMAC key for short-lived rate-limit identifiers |
+
+Do not put Supabase secret/service-role keys, Turnstile secrets, or the HMAC key in `public/`, HTML, or browser JavaScript. Configure Supabase Auth email confirmation and allow `https://noboprottus.devs.surf/account.html` for signup and recovery redirects. If Auth CAPTCHA is enabled, select Turnstile in Supabase Auth settings and use the matching Turnstile secret; set its site key in Pages.
+
+The membership, authenticated-content, and explicit private-table deny-policy migrations have been applied through the connected Supabase MCP after local SQL tests. The live project currently has no Auth users, so no initial administrator can be provisioned yet. Once the owner creates and verifies the intended first staff account, it must be promoted through a controlled Supabase MCP operation; public signup never grants staff access. The foundation tables predated the recorded migration list, so inspect project migration history before running CLI migration pushes.

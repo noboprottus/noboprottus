@@ -7,6 +7,7 @@ export async function onRequestGet({ env }) {
       "events",
       "id,title_en,title_bn,summary_en,summary_bn,starts_at,timezone,ends_at,location_en,location_bn",
       "starts_at.asc,id.asc",
+      { audience: "eq.public" },
     );
     const items = rows.map((row) => {
       const item = {

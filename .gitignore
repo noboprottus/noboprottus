@@ -252,3 +252,26 @@ __marimo__/
 
 /.env
 /node_modules/
+
+# Noboprottus local credentials, generated artifacts, and handoff files
+/junk/
+/.dev.vars
+/.env
+/.env.*
+!/.env.example
+/.dev.vars.*
+/.wrangler/
+/handoff.md
+/production.md
+/pentest.md
+/backups/
+/supabase/backups/
+*.dump
+*.dump.age
+*.sql.gz
+*.age
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env
+/supabase/.env.*
+/node_modules/

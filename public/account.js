@@ -1,0 +1,709 @@
+(() => {
+  "use strict";
+
+  const SESSION_KEY = "noboprottus.account.session.v1";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const language = () => document.documentElement.lang === "bn" ? "bn" : "en";
+  const copy = {
+    en: {
+      configLoading: "Connecting to the account service…",
+      configMissing: "Account access is not configured yet. Please try again later.",
+      configFailed: "The account service could not be reached. Please try again later.",
+      signupSuccess: "Account created. Check your email to verify it, then sign in and submit your membership application.",
+      signupSession: "Account created. Your email address still needs verification before member access.",
+      loginSuccess: "Signed in.",
+      loginFailed: "We could not sign you in. Check your email and password, then try again.",
+      signupFailed: "We could not create this account. Check the details or try another email address.",
+      recoverySent: "If an account uses that address, a password reset link will arrive by email.",
+      recoveryFailed: "We could not send a reset link. Please try again later.",
+      passwordChanged: "Password updated. You can continue with your account.",
+      passwordChangeFailed: "We could not update the password. Request a fresh reset link and try again.",
+      loadFailed: "Account details could not be loaded. Please sign in again.",
+      applicationSent: "Application received. Staff will review it before granting member access.",
+      applicationFailed: "We could not submit your application. Check the fields and try again.",
+      applicationExists: "An application already exists for this account.",
+      pending: "Your application is waiting for staff review. Your account can still access public pages.",
+      approved: "Your membership is approved.",
+      rejected: "Your application was not approved. Contact the team if you need more information.",
+      suspended: "Member access is paused. Your account can still access public pages.",
+      noApplication: "You can apply for membership below.",
+      memberLoadFailed: "Member updates could not be loaded right now.",
+      noAnnouncements: "There are no member announcements yet.",
+      noEvents: "There are no member events scheduled yet.",
+      adminLoadFailed: "Staff workspace data could not be loaded.",
+      noApplications: "No applications to review.",
+      noMembers: "No member profiles found.",
+      noContent: "No content records found.",
+      reviewSuccess: "Application review saved.",
+      reviewFailed: "Could not save the application review.",
+      contentSaved: "Content saved.",
+      contentFailed: "Could not save this content. Check the bilingual fields and event details.",
+      published: "Published",
+      draft: "Draft",
+      signoutFailed: "Sign-out could not be confirmed, but this browser session has been cleared.",
+      signedOut: "Signed out.",
+      roleGeneral: "General member",
+      roleHead: "Department head",
+      roleAdmin: "Admin / executive",
+      status: "Status",
+      role: "Role",
+      submitted: "Submitted",
+      approve: "Approve",
+      reject: "Reject",
+      saveRole: "Save role",
+      saveMember: "Save member access",
+      department: "Department",
+      eventAt: "Event time",
+      location: "Location",
+      audience: "Audience",
+      public: "Public",
+      members: "Members",
+      permissionNeeded: "Confirm photo permission before publishing.",
+      apiFailed: "The request failed. Please check your connection and try again.",
+      authCaptchaLoading: "Loading spam protection…",
+      authCaptchaPrompt: "Complete the spam protection check to continue.",
+      authCaptchaReady: "Spam protection check complete.",
+      authCaptchaFailed: "Spam protection could not be loaded. Refresh the page and try again."
+    },
+    bn: {
+      configLoading: "অ্যাকাউন্ট সেবার সঙ্গে সংযোগ হচ্ছে…",
+      configMissing: "অ্যাকাউন্ট প্রবেশ এখনো কনফিগার করা হয়নি। পরে আবার চেষ্টা করুন।",
+      configFailed: "অ্যাকাউন্ট সেবায় সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।",
+      signupSuccess: "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে সাইন ইন করুন, তারপর সদস্যতার আবেদন দিন।",
+      signupSession: "অ্যাকাউন্ট তৈরি হয়েছে। সদস্য সুবিধার আগে ইমেইল ঠিকানা যাচাই করতে হবে।",
+      loginSuccess: "সাইন ইন হয়েছে।",
+      loginFailed: "সাইন ইন করা যায়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন।",
+      signupFailed: "অ্যাকাউন্ট তৈরি করা যায়নি। তথ্য দেখুন বা অন্য ইমেইল ব্যবহার করুন।",
+      recoverySent: "এই ঠিকানায় অ্যাকাউন্ট থাকলে ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।",
+      recoveryFailed: "রিসেট লিংক পাঠানো যায়নি। পরে আবার চেষ্টা করুন।",
+      passwordChanged: "পাসওয়ার্ড আপডেট হয়েছে। অ্যাকাউন্ট ব্যবহার করতে পারবেন।",
+      passwordChangeFailed: "পাসওয়ার্ড আপডেট করা যায়নি। নতুন রিসেট লিংক নিয়ে আবার চেষ্টা করুন।",
+      loadFailed: "অ্যাকাউন্টের তথ্য লোড করা যায়নি। আবার সাইন ইন করুন।",
+      applicationSent: "আবেদন জমা হয়েছে। সদস্য সুবিধা দেওয়ার আগে কর্মীরা এটি পর্যালোচনা করবেন।",
+      applicationFailed: "আবেদন জমা দেওয়া যায়নি। তথ্য দেখে আবার চেষ্টা করুন।",
+      applicationExists: "এই অ্যাকাউন্ট থেকে ইতিমধ্যে আবেদন করা হয়েছে।",
+      pending: "আপনার আবেদন কর্মীদের পর্যালোচনার অপেক্ষায় আছে। আপনি সবার জন্য উন্মুক্ত পৃষ্ঠা দেখতে পারবেন।",
+      approved: "আপনার সদস্যতা অনুমোদিত হয়েছে।",
+      rejected: "আপনার আবেদন অনুমোদিত হয়নি। বিস্তারিত জানতে দলের সঙ্গে যোগাযোগ করুন।",
+      suspended: "সদস্য সুবিধা সাময়িকভাবে বন্ধ। আপনি সবার জন্য উন্মুক্ত পৃষ্ঠা দেখতে পারবেন।",
+      noApplication: "নিচে সদস্যতার আবেদন করতে পারেন।",
+      memberLoadFailed: "এখন সদস্যদের খবর লোড করা যায়নি।",
+      noAnnouncements: "এখনো সদস্যদের জন্য কোনো ঘোষণা নেই।",
+      noEvents: "এখনো সদস্যদের কোনো অনুষ্ঠান নির্ধারিত নেই।",
+      adminLoadFailed: "কর্মীদের কর্মক্ষেত্রের তথ্য লোড করা যায়নি।",
+      noApplications: "পর্যালোচনার জন্য কোনো আবেদন নেই।",
+      noMembers: "কোনো সদস্য প্রোফাইল পাওয়া যায়নি।",
+      noContent: "কোনো বিষয়বস্তু পাওয়া যায়নি।",
+      reviewSuccess: "আবেদনের সিদ্ধান্ত সংরক্ষিত হয়েছে।",
+      reviewFailed: "আবেদনের সিদ্ধান্ত সংরক্ষণ করা যায়নি।",
+      contentSaved: "বিষয়বস্তু সংরক্ষিত হয়েছে।",
+      contentFailed: "বিষয়বস্তু সংরক্ষণ করা যায়নি। দ্বিভাষিক তথ্য ও অনুষ্ঠানের বিবরণ দেখুন।",
+      published: "প্রকাশিত",
+      draft: "খসড়া",
+      signoutFailed: "সাইন আউট নিশ্চিত করা যায়নি, তবে এই ব্রাউজার থেকে সেশন মুছে ফেলা হয়েছে।",
+      signedOut: "সাইন আউট হয়েছে।",
+      roleGeneral: "সাধারণ সদস্য",
+      roleHead: "বিভাগীয় প্রধান",
+      roleAdmin: "প্রশাসক / নির্বাহী",
+      status: "অবস্থা",
+      role: "ভূমিকা",
+      submitted: "জমা হয়েছে",
+      approve: "অনুমোদন",
+      reject: "প্রত্যাখ্যান",
+      saveRole: "ভূমিকা সংরক্ষণ",
+      saveMember: "সদস্য প্রবেশাধিকার সংরক্ষণ",
+      department: "বিভাগ",
+      eventAt: "অনুষ্ঠানের সময়",
+      location: "স্থান",
+      audience: "দর্শক",
+      public: "সবার জন্য",
+      members: "সদস্যদের জন্য",
+      permissionNeeded: "প্রকাশের আগে ছবির অনুমতি নিশ্চিত করুন।",
+      apiFailed: "অনুরোধ ব্যর্থ হয়েছে। সংযোগ দেখে আবার চেষ্টা করুন।",
+      authCaptchaLoading: "স্প্যাম প্রতিরোধ ব্যবস্থা লোড হচ্ছে…",
+      authCaptchaPrompt: "চালিয়ে যেতে স্প্যাম প্রতিরোধ যাচাই সম্পন্ন করুন।",
+      authCaptchaReady: "স্প্যাম প্রতিরোধ যাচাই সম্পন্ন হয়েছে।",
+      authCaptchaFailed: "স্প্যাম প্রতিরোধ ব্যবস্থা লোড করা যায়নি। পৃষ্ঠা রিফ্রেশ করে আবার চেষ্টা করুন।"
+    }
+  };
+  const message = (key) => copy[language()][key] || copy.en[key] || key;
+
+  let config = null;
+  let session = loadSession();
+  let profile = null;
+  let authCaptchaToken = "";
+  let authCaptchaWidgetId = null;
+
+  function loadSession() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+      if (!value || typeof value.access_token !== "string" || typeof value.refresh_token !== "string") return null;
+      return value;
+    } catch {
+      sessionStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+  }
+
+  function saveSession(value) {
+    if (!value?.access_token || !value?.refresh_token) return;
+    const expiresIn = Number(value.expires_in) || Math.max(0, Number(value.expires_at) * 1000 - Date.now()) / 1000 || 3600;
+    session = {
+      access_token: value.access_token,
+      refresh_token: value.refresh_token,
+      expires_at: Date.now() + expiresIn * 1000,
+      token_type: value.token_type || "bearer"
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+
+  function clearSession() {
+    session = null;
+    sessionStorage.removeItem(SESSION_KEY);
+  }
+
+  function captchaBody(body) {
+    if (!config?.turnstileSiteKey) return body;
+    if (!authCaptchaToken) throw new Error("captcha_required");
+    const requestBody = {
+      ...(body || {}),
+      gotrue_meta_security: { captcha_token: authCaptchaToken }
+    };
+    authCaptchaToken = "";
+    if (window.turnstile && authCaptchaWidgetId !== null) window.turnstile.reset(authCaptchaWidgetId);
+    showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+    return requestBody;
+  }
+
+  function prepareAuthCaptcha(siteKey) {
+    const panel = $("#auth-captcha-panel");
+    if (typeof siteKey !== "string" || !siteKey.trim()) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    showStatus($("#auth-captcha-status"), message("authCaptchaLoading"));
+    const render = () => {
+      if (!window.turnstile || authCaptchaWidgetId !== null) return;
+      authCaptchaWidgetId = window.turnstile.render("#auth-turnstile", {
+        sitekey: siteKey.trim(),
+        language: language(),
+        callback(token) {
+          authCaptchaToken = token;
+          showStatus($("#auth-captcha-status"), message("authCaptchaReady"));
+        },
+        "expired-callback"() {
+          authCaptchaToken = "";
+          showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+        },
+        "error-callback"() {
+          authCaptchaToken = "";
+          showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        },
+        "timeout-callback"() {
+          authCaptchaToken = "";
+          showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+        }
+      });
+      showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+    };
+    if (window.turnstile) {
+      render();
+      return;
+    }
+    let script = document.getElementById("turnstile-api");
+    if (!script) {
+      script = document.createElement("script");
+      script.id = "turnstile-api";
+      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&hl=${language()}`;
+      script.async = true;
+      script.defer = true;
+      script.addEventListener("load", render, { once: true });
+      script.addEventListener("error", () => showStatus($("#auth-captcha-status"), message("authCaptchaFailed")), { once: true });
+      document.head.append(script);
+    } else {
+      script.addEventListener("load", render, { once: true });
+      script.addEventListener("error", () => showStatus($("#auth-captcha-status"), message("authCaptchaFailed")), { once: true });
+    }
+  }
+
+  async function authRequest(path, body, method = "POST", token = "", requireCaptcha = false) {
+    if (!config) throw new Error("config_missing");
+    const requestBody = requireCaptcha ? captchaBody(body) : body;
+    const headers = { apikey: config.publishableKey, "content-type": "application/json" };
+    if (token) headers.authorization = `Bearer ${token}`;
+    const response = await fetch(`${config.supabaseUrl.replace(/\/$/u, "")}/auth/v1/${path}`, {
+      method,
+      headers,
+      body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error("auth_request_failed");
+    return data;
+  }
+
+  async function getSession() {
+    if (!session) return null;
+    if (session.expires_at > Date.now() + 60_000) return session;
+    try {
+      const refreshed = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+      saveSession(refreshed);
+      return session;
+    } catch {
+      clearSession();
+      return null;
+    }
+  }
+
+  async function api(path, options = {}) {
+    const activeSession = await getSession();
+    if (!activeSession) throw new Error("session_missing");
+    const response = await fetch(path, {
+      method: options.method || "GET",
+      headers: {
+        accept: "application/json",
+        authorization: `Bearer ${activeSession.access_token}`,
+        ...(options.body ? { "content-type": "application/json" } : {})
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(typeof data.error === "string" ? data.error : "api_failed");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function showStatus(element, text) {
+    if (!element) return;
+    element.textContent = text;
+  }
+
+  function setBusy(form, busy) {
+    $$("button[type='submit']", form).forEach((button) => {
+      button.disabled = busy;
+      button.setAttribute("aria-busy", String(busy));
+    });
+  }
+
+  function localizedField(form, name) {
+    return new FormData(form).get(name)?.toString().trim() || "";
+  }
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function roleLabel(role) {
+    if (role === "department_head") return message("roleHead");
+    if (role === "admin_executive") return message("roleAdmin");
+    return message("roleGeneral");
+  }
+
+  function dateText(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(language() === "bn" ? "bn-BD" : "en", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  }
+
+  function clearAndShow(container, emptyMessage) {
+    container.replaceChildren();
+    if (emptyMessage) container.append(element("p", "", emptyMessage));
+  }
+
+  function renderAnnouncements(items) {
+    const target = $("#announcements-list");
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) return clearAndShow(target, message("noAnnouncements"));
+    items.forEach((item) => {
+      const card = element("article", "data-card");
+      card.append(element("h5", "", language() === "bn" ? item.title_bn : item.title_en));
+      card.append(element("p", "", language() === "bn" ? item.body_bn : item.body_en));
+      if (item.created_at) card.append(element("p", "data-meta", dateText(item.created_at)));
+      target.append(card);
+    });
+  }
+
+  function renderEvents(items) {
+    const target = $("#member-events-list");
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) return clearAndShow(target, message("noEvents"));
+    items.forEach((item) => {
+      const card = element("article", "data-card");
+      card.append(element("h5", "", language() === "bn" ? item.title_bn : item.title_en));
+      card.append(element("p", "", language() === "bn" ? item.summary_bn : item.summary_en));
+      const meta = [dateText(item.starts_at), item.timezone, language() === "bn" ? item.location_bn : item.location_en].filter(Boolean).join(" · ");
+      if (meta) card.append(element("p", "data-meta", meta));
+      target.append(card);
+    });
+  }
+
+  function statusCopy(accessStatus) {
+    return ({ pending: message("pending"), approved: message("approved"), rejected: message("rejected"), suspended: message("suspended") })[accessStatus] || message("noApplication");
+  }
+
+  async function loadApplicationState() {
+    const data = await api("/api/v1/applications");
+    profile = data.profile || null;
+    if (!profile) throw new Error("profile_missing");
+    $("#member-name").textContent = profile.display_name ? ` ${profile.display_name}` : "";
+    $("#account-dashboard").hidden = false;
+    $("#auth-panels").hidden = true;
+    $("#recovery-panel").hidden = true;
+    const app = data.application || null;
+    const state = profile.approval_status || (app ? app.status : "pending");
+    if (state === "approved") {
+      $("#application-panel").hidden = true;
+      $("#application-status-panel").hidden = true;
+      $("#member-content").hidden = false;
+      try {
+        const member = await api("/api/v1/member");
+        renderAnnouncements(member.announcements);
+        renderEvents(member.events);
+      } catch {
+        showStatus($("#account-status"), message("memberLoadFailed"));
+      }
+      if (profile.role === "admin_executive" || profile.role === "department_head") {
+        $("#staff-workspace").hidden = false;
+        await loadStaffWorkspace(profile.role);
+      }
+    } else {
+      $("#member-content").hidden = true;
+      $("#staff-workspace").hidden = true;
+      if (!app && state !== "rejected" && state !== "suspended") {
+        $("#application-panel").hidden = false;
+        $("#application-status-panel").hidden = true;
+        showStatus($("#account-status"), message("noApplication"));
+      } else {
+        $("#application-panel").hidden = true;
+        $("#application-status-panel").hidden = false;
+        $("#application-status-copy").textContent = statusCopy(state);
+      }
+    }
+  }
+
+  function renderApplications(items) {
+    const target = $("#applications-list");
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) return clearAndShow(target, message("noApplications"));
+    items.forEach((item) => {
+      const card = element("article", "data-card");
+      const heading = item.display_name || item.email || "Member application";
+      card.append(element("h5", "", heading));
+      if (item.email) card.append(element("p", "data-meta", item.email));
+      if (item.department_interest) card.append(element("p", "", `${message("department")}: ${item.department_interest}`));
+      if (item.motivation) card.append(element("p", "", item.motivation));
+      if (item.created_at) card.append(element("p", "data-meta", `${message("submitted")}: ${dateText(item.created_at)}`));
+      const row = element("div", "data-actions");
+      const roleSelect = document.createElement("select");
+      roleSelect.className = "role-select";
+      roleSelect.setAttribute("aria-label", `${message("role")} for ${heading}`);
+      [["general_member", message("roleGeneral")], ["department_head", message("roleHead")], ["admin_executive", message("roleAdmin")]].forEach(([value, label]) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = label; roleSelect.append(option);
+      });
+      const approve = element("button", "button button-primary", message("approve"));
+      approve.type = "button";
+      approve.addEventListener("click", () => reviewApplication(item.id, "approved", roleSelect.value));
+      const reject = element("button", "button button-secondary", message("reject"));
+      reject.type = "button";
+      reject.addEventListener("click", () => reviewApplication(item.id, "rejected", "general_member"));
+      row.append(roleSelect, approve, reject);
+      card.append(row);
+      target.append(card);
+    });
+  }
+
+  function renderMembers(items) {
+    const target = $("#members-list");
+    target.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) return clearAndShow(target, message("noMembers"));
+    items.forEach((item) => {
+      const card = element("article", "data-card");
+      card.append(element("h5", "", item.display_name || item.email || item.user_id || "Member"));
+      if (item.email) card.append(element("p", "data-meta", item.email));
+      card.append(element("p", "data-meta", `${message("role")}: ${roleLabel(item.role)} · ${message("status")}: ${item.approval_status || "pending"}`));
+      const controls = element("div", "data-actions");
+      const roleSelect = document.createElement("select");
+      roleSelect.setAttribute("aria-label", `${message("role")} for ${item.display_name || item.user_id}`);
+      [["general_member", message("roleGeneral")], ["department_head", message("roleHead")], ["admin_executive", message("roleAdmin")]].forEach(([value, label]) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = label; roleSelect.append(option);
+      });
+      roleSelect.value = item.role;
+      const statusSelect = document.createElement("select");
+      statusSelect.setAttribute("aria-label", `${message("status")} for ${item.display_name || item.user_id}`);
+      ["pending", "approved", "rejected", "suspended"].forEach((value) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = value; statusSelect.append(option);
+      });
+      statusSelect.value = item.approval_status;
+      const save = element("button", "button button-secondary", message("saveMember"));
+      save.type = "button";
+      save.addEventListener("click", () => updateMember(item.user_id, roleSelect.value, statusSelect.value));
+      controls.append(roleSelect, statusSelect, save);
+      card.append(controls);
+      target.append(card);
+    });
+  }
+
+  function renderContent(data) {
+    const target = $("#content-items-list");
+    target.replaceChildren();
+    const rows = [
+      ...(Array.isArray(data.announcements) ? data.announcements.map((row) => ({ ...row, _type: "announcement", _title: row.title_en })) : []),
+      ...(Array.isArray(data.events) ? data.events.map((row) => ({ ...row, _type: "event", _title: row.title_en })) : []),
+      ...(Array.isArray(data.gallery) ? data.gallery.map((row) => ({ ...row, _type: "gallery", _title: row.alt_en })) : [])
+    ];
+    if (rows.length === 0) return clearAndShow(target, message("noContent"));
+    rows.forEach((row) => {
+      const card = element("article", "data-card");
+      card.append(element("h5", "", `${row._title || row.storage_path || "Content"} · ${row._type}`));
+      card.append(element("p", "data-meta", `${message(row.status === "published" ? "published" : "draft")}${row.audience ? ` · ${message(row.audience)}` : ""}`));
+      const toggle = element("button", "button button-secondary", row.status === "published" ? message("draft") : message("published"));
+      toggle.type = "button";
+      toggle.addEventListener("click", () => updateContent(row._type, row.id, { status: row.status === "published" ? "draft" : "published" }));
+      card.append(toggle);
+      target.append(card);
+    });
+  }
+
+  async function loadStaffWorkspace(role) {
+    const staffStatus = $("#staff-status");
+    const canManageMembers = role === "admin_executive";
+    $("#member-management").hidden = !canManageMembers;
+    $("#content-management").hidden = false;
+    const galleryForm = $("#gallery-create-form");
+    if (galleryForm) galleryForm.hidden = !canManageMembers;
+    const audienceSelect = $("#event-audience");
+    if (audienceSelect) {
+      const publicOption = audienceSelect.querySelector('option[value="public"]');
+      if (publicOption) {
+        publicOption.disabled = !canManageMembers;
+        publicOption.hidden = !canManageMembers;
+      }
+      if (!canManageMembers) audienceSelect.value = "members";
+    }
+    try {
+      if (canManageMembers) {
+        const data = await api("/api/v1/admin/members");
+        renderApplications(data.applications);
+        renderMembers(data.members);
+      }
+      const content = await api("/api/v1/admin/content");
+      renderContent(content);
+    } catch {
+      showStatus(staffStatus, message("adminLoadFailed"));
+    }
+  }
+
+  async function reviewApplication(applicationId, decision, role) {
+    try {
+      await api("/api/v1/admin/members", { method: "PATCH", body: { application_id: applicationId, decision, role } });
+      showStatus($("#staff-status"), message("reviewSuccess"));
+      await loadStaffWorkspace(profile?.role || "admin_executive");
+    } catch {
+      showStatus($("#staff-status"), message("reviewFailed"));
+    }
+  }
+
+  async function updateMember(userId, role, approvalStatus) {
+    try {
+      await api("/api/v1/admin/members", { method: "PATCH", body: { user_id: userId, role, approval_status: approvalStatus } });
+      showStatus($("#staff-status"), message("reviewSuccess"));
+      await loadStaffWorkspace(profile?.role || "admin_executive");
+    } catch {
+      showStatus($("#staff-status"), message("reviewFailed"));
+    }
+  }
+
+  async function updateContent(type, id, patch) {
+    try {
+      await api("/api/v1/admin/content", { method: "PATCH", body: { type, id, ...patch } });
+      showStatus($("#staff-status"), message("contentSaved"));
+      const content = await api("/api/v1/admin/content");
+      renderContent(content);
+    } catch {
+      showStatus($("#staff-status"), message("contentFailed"));
+    }
+  }
+
+  function formObject(form) {
+    return Object.fromEntries(new FormData(form).entries());
+  }
+
+  function asIso(value) {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+
+  async function createContent(form, type) {
+    setBusy(form, true);
+    try {
+      const data = formObject(form);
+      if (type === "event") {
+        data.starts_at = asIso(data.starts_at);
+        data.ends_at = asIso(data.ends_at);
+        ["location_en", "location_bn"].forEach((key) => { data[key] = data[key].trim() || null; });
+      }
+      if (type === "gallery") data.permission_confirmed = $("#gallery-permission").checked;
+      await api("/api/v1/admin/content", { method: "POST", body: { type, ...data } });
+      form.reset();
+      if (type === "event") $("#event-timezone").value = "Asia/Dhaka";
+      showStatus($("#staff-status"), type === "gallery" && data.status === "published" && !data.permission_confirmed ? message("permissionNeeded") : message("contentSaved"));
+      const content = await api("/api/v1/admin/content");
+      renderContent(content);
+    } catch {
+      showStatus($("#staff-status"), message("contentFailed"));
+    } finally {
+      setBusy(form, false);
+    }
+  }
+
+  async function init() {
+    const configStatus = $("#config-message");
+    showStatus(configStatus, message("configLoading"));
+    try {
+      const response = await fetch("/api/v1/config", { headers: { accept: "application/json" }, cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || typeof result.supabaseUrl !== "string" || typeof result.publishableKey !== "string" || !result.supabaseUrl || !result.publishableKey) {
+        showStatus(configStatus, message("configMissing"));
+        return;
+      }
+      const url = new URL(result.supabaseUrl);
+      if (url.protocol !== "https:" || url.username || url.password) throw new Error("invalid_config");
+      config = {
+        supabaseUrl: url.origin,
+        publishableKey: result.publishableKey,
+        turnstileSiteKey: typeof result.turnstileSiteKey === "string" ? result.turnstileSiteKey : ""
+      };
+      prepareAuthCaptcha(config.turnstileSiteKey);
+      configStatus.hidden = true;
+      const recoveryHash = new URLSearchParams(location.hash.replace(/^#/u, ""));
+      if (recoveryHash.get("type") === "recovery" && recoveryHash.get("access_token") && recoveryHash.get("refresh_token")) {
+        saveSession({ access_token: recoveryHash.get("access_token"), refresh_token: recoveryHash.get("refresh_token"), expires_in: recoveryHash.get("expires_in") || 3600 });
+        history.replaceState(null, "", `${location.pathname}${location.search}`);
+        $("#password-update-panel").hidden = false;
+        $("#auth-panels").hidden = true;
+        $("#recovery-panel").hidden = true;
+      }
+      const active = await getSession();
+      if (active) {
+        try { await loadApplicationState(); }
+        catch { clearSession(); showStatus($("#account-status"), message("loadFailed")); }
+      } else if (!$("#password-update-panel").hidden) {
+        // Password reset form is already visible.
+      } else {
+        $("#account-dashboard").hidden = true;
+      }
+    } catch {
+      showStatus(configStatus, message("configFailed"));
+    }
+  }
+
+  $("#signin-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const response = await authRequest("token?grant_type=password", { email: localizedField(form, "email"), password: localizedField(form, "password") }, "POST", "", true);
+      saveSession(response);
+      showStatus($("#signin-status"), message("loginSuccess"));
+      await loadApplicationState();
+    } catch {
+      showStatus($("#signin-status"), message("loginFailed"));
+    } finally { setBusy(form, false); }
+  });
+
+  $("#signup-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const redirect = `${location.origin}/account.html`;
+      const response = await authRequest(`signup?redirect_to=${encodeURIComponent(redirect)}`, {
+        email: localizedField(form, "email"),
+        password: localizedField(form, "password"),
+        data: { full_name: localizedField(form, "full_name") }
+      }, "POST", "", true);
+      if (response.access_token && response.refresh_token) saveSession(response);
+      showStatus($("#signup-status"), response.access_token ? message("signupSession") : message("signupSuccess"));
+      if (response.access_token) await loadApplicationState();
+      form.reset();
+    } catch { showStatus($("#signup-status"), message("signupFailed")); }
+    finally { setBusy(form, false); }
+  });
+
+  $("#recovery-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const redirect = `${location.origin}/account.html`;
+      await authRequest(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email: localizedField(form, "email") }, "POST", "", true);
+      showStatus($("#recovery-status"), message("recoverySent"));
+    } catch { showStatus($("#recovery-status"), message("recoveryFailed")); }
+    finally { setBusy(form, false); }
+  });
+
+  $("#password-update-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const active = await getSession();
+      if (!active) throw new Error("session_missing");
+      await authRequest("user", { password: localizedField(form, "password") }, "PUT", active.access_token);
+      showStatus($("#password-update-status"), message("passwordChanged"));
+      $("#password-update-panel").hidden = true;
+      await loadApplicationState();
+    } catch { showStatus($("#password-update-status"), message("passwordChangeFailed")); }
+    finally { setBusy(form, false); }
+  });
+
+  $("[data-show-recovery]").addEventListener("click", () => { $("#recovery-panel").hidden = false; $("#recovery-email").focus(); });
+  $("[data-hide-recovery]").addEventListener("click", () => { $("#recovery-panel").hidden = true; $("#signin-email").focus(); });
+
+  $("#application-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(form, true);
+    try {
+      const result = await api("/api/v1/applications", { method: "POST", body: { department_interest: localizedField(form, "department_interest"), motivation: localizedField(form, "motivation") } });
+      $("#application-panel").hidden = true;
+      $("#application-status-panel").hidden = false;
+      $("#application-status-copy").textContent = statusCopy(result.application?.status || "pending");
+      showStatus($("#account-status"), message("applicationSent"));
+      form.reset();
+    } catch (error) {
+      showStatus($("#application-form-status"), error.message === "application_exists" || error.status === 409 ? message("applicationExists") : message("applicationFailed"));
+    } finally { setBusy(form, false); }
+  });
+
+  $("#signout-button").addEventListener("click", async () => {
+    const active = await getSession();
+    let failed = false;
+    if (active) {
+      try { await authRequest("logout?scope=global", undefined, "POST", active.access_token); }
+      catch { failed = true; }
+    }
+    clearSession();
+    $("#account-dashboard").hidden = true;
+    $("#auth-panels").hidden = false;
+    $("#signin-password").value = "";
+    showStatus($("#signin-status"), failed ? message("signoutFailed") : message("signedOut"));
+    $("#signin-email").focus();
+  });
+
+  $("#announcement-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "announcement"); });
+  $("#event-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "event"); });
+  $("#gallery-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "gallery"); });
+
+  void init();
+})();

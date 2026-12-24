@@ -1,6 +1,7 @@
 .account-main .account-hero-note { padding: var(--space-3); border: 1px solid var(--indigo); background: var(--indigo); color: var(--cream); }
 .account-hero-note p { margin: 0; font-size: var(--text-20); }
 .account-grid, .member-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+#auth-panels { align-items: stretch; }
 .account-panel, .staff-panel { padding: var(--space-3); border: 1px solid var(--indigo); background: var(--cream); }
 .account-panel h3, .account-panel h4, .staff-panel h4 { margin-top: 0; }
 .account-panel form { display: grid; gap: var(--space-1); }

@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 const baseMigrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
 const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
 const membershipMigrationUrl = new URL("../supabase/migrations/20261223195318_membership_auth.sql", import.meta.url);
+const timezonePrivilegeMigrationUrl = new URL("../supabase/migrations/20261224152243_grant_timezone_validator_service_role.sql", import.meta.url);
 const combinedPoliciesMigrationUrl = new URL("../supabase/migrations/20261223195505_combine_authenticated_content_policies.sql", import.meta.url);
 const privateTablePoliciesMigrationUrl = new URL("../supabase/migrations/20261223200023_deny_client_access_to_private_tables.sql", import.meta.url);
 const pgCronStatement = "create extension if not exists pg_cron with schema pg_catalog;";
@@ -14,6 +15,7 @@ test("membership migration enforces profile, application, content, and admin acc
   let baseMigration = await readFile(baseMigrationUrl, "utf8");
   const rateLimitMigration = await readFile(rateLimitMigrationUrl, "utf8");
   const membershipMigration = await readFile(membershipMigrationUrl, "utf8");
+  const timezonePrivilegeMigration = await readFile(timezonePrivilegeMigrationUrl, "utf8");
   const combinedPoliciesMigration = await readFile(combinedPoliciesMigrationUrl, "utf8");
   const privateTablePoliciesMigration = await readFile(privateTablePoliciesMigrationUrl, "utf8");
   assert.equal(baseMigration.split(pgCronStatement).length - 1, 1);
@@ -24,7 +26,7 @@ test("membership migration enforces profile, application, content, and admin acc
     await db.exec(`
       create role anon;
       create role authenticated;
-      create role service_role;
+      create role service_role bypassrls;
       create schema auth;
       create table auth.users (
         id uuid primary key,
@@ -166,6 +168,17 @@ test("membership migration enforces profile, application, content, and admin acc
       }
     };
 
+    await executeAs("service_role", null, async () => {
+      await assert.rejects(
+        db.query(`
+          insert into public.events (status, audience, starts_at, timezone)
+          values ('draft', 'public', now(), 'Asia/Dhaka')
+        `),
+        (error) => error.code === "42501" && error.message.includes("permission denied for function is_valid_iana_timezone"),
+      );
+    });
+    await db.exec(timezonePrivilegeMigration);
+
     const anonEvents = await executeAs("anon", null, async () => db.query(`
       select title_en from public.events order by title_en
     `));
@@ -201,9 +214,21 @@ test("membership migration enforces profile, application, content, and admin acc
         has_function_privilege('service_role', 'public.review_join_application(uuid,text,text,uuid)', 'execute') as service_review,
         has_function_privilege('anon', 'public.admin_update_member_profile(uuid,text,text,uuid)', 'execute') as anon_update_member,
         has_function_privilege('authenticated', 'public.admin_update_member_profile(uuid,text,text,uuid)', 'execute') as authenticated_update_member,
-        has_function_privilege('service_role', 'public.admin_update_member_profile(uuid,text,text,uuid)', 'execute') as service_update_member
+        has_function_privilege('service_role', 'public.admin_update_member_profile(uuid,text,text,uuid)', 'execute') as service_update_member,
+        has_function_privilege('anon', 'public.is_valid_iana_timezone(text)', 'execute') as anon_timezone_validator,
+        has_function_privilege('authenticated', 'public.is_valid_iana_timezone(text)', 'execute') as authenticated_timezone_validator,
+        has_function_privilege('service_role', 'public.is_valid_iana_timezone(text)', 'execute') as service_timezone_validator
     `);
-    assert.deepEqual(Object.values(columnGrants.rows[0]), [true, false, false, false, false, true, false, false, true]);
+    assert.deepEqual(Object.values(columnGrants.rows[0]), [true, false, false, false, false, true, false, false, true, false, false, true]);
+
+    const serviceRoleEvent = await executeAs("service_role", null, async () => db.query(`
+      insert into public.events (status, audience, starts_at, timezone)
+      values ('draft', 'public', now(), 'Asia/Dhaka')
+      returning id
+    `));
+    await executeAs("service_role", null, async () => db.query(`
+      update public.events set timezone = 'Asia/Kolkata' where id = $1
+    `, [serviceRoleEvent.rows[0].id]));
 
     await executeAs("authenticated", ids.applicant, async () => {
       await db.query(`update public.member_profiles set display_name = 'Applicant Name'`);

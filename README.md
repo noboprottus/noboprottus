@@ -24,10 +24,13 @@ Backend API source is in `functions/`; Supabase schema migrations are in `supaba
 - `GET /api/v1/events` and `GET /api/v1/gallery` return published public content.
 - `POST /api/v1/contact` validates Turnstile and applies a Supabase-backed rate limit before storing a message.
 - `GET/POST /api/v1/applications` lets a verified account view or submit its own membership application.
+- `GET/PATCH /api/v1/profile` returns the signed-in user's profile and lets that user change only their display name.
 - `GET /api/v1/member` returns announcements and events after email verification and membership approval.
 - `/api/v1/admin/members` and `/api/v1/admin/content` enforce current database-backed staff roles on every request.
 
-Browser code never receives or uses the Supabase server secret. Staff roles and approval are checked by the server, and new Auth users start as pending general members regardless of user-supplied metadata.
+Browser code never receives or uses the Supabase server secret. Profile updates use the signed-in user's JWT and the existing self-only RLS policy plus column-level `display_name` permission. Staff roles and approval are checked by the server, and new Auth users start as pending general members regardless of user-supplied metadata.
+
+The private, noindex profile page is available at `/profile` and `/bn/profile` to signed-in accounts at every membership status. It shows the account email, role, join date, membership status, and the account's own application details. The sign-in form routes successful authentication directly to the profile and shows a pending message while the request runs.
 
 ## Local checks
 

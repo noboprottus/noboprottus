@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="noboprottus-mark.svg">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" data-en="View and update your Noboprottus member profile." data-bn="নবপ্রত্যুষের সদস্য প্রোফাইল দেখুন ও আপডেট করুন।" content="View and update your Noboprottus member profile.">
+  <title data-en="My profile | Noboprottus" data-bn="আমার প্রোফাইল | নবপ্রত্যুষ">My profile | Noboprottus</title>
+  <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body class="profile-page" data-lang="en">
+  <a class="skip-link" href="#main"><span class="en">Skip to profile</span><span class="bn" lang="bn">প্রোফাইলে যান</span></a>
+  {{SITE_HEADER}}
+  <main id="main" class="profile-main">
+    <div class="wrap profile-wrap">
+      <header class="profile-heading">
+        <p class="profile-kicker"><span class="en">Member account</span><span class="bn" lang="bn">সদস্য অ্যাকাউন্ট</span></p>
+        <h1 class="profile-title"><span class="en">My profile</span><span class="bn" lang="bn">আমার প্রোফাইল</span></h1>
+        <p class="profile-intro"><span class="en">Your account details and membership status.</span><span class="bn" lang="bn">আপনার অ্যাকাউন্টের তথ্য ও সদস্যতার অবস্থা।</span></p>
+      </header>
+
+      <p id="profile-feedback" class="profile-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <section id="profile-signed-out" class="profile-signed-out" hidden aria-labelledby="profile-signin-title">
+        <h2 id="profile-signin-title"><span class="en">Sign in to view your profile</span><span class="bn" lang="bn">প্রোফাইল দেখতে সাইন ইন করুন</span></h2>
+        <p><span class="en">Your profile is available after you sign in to your account.</span><span class="bn" lang="bn">অ্যাকাউন্টে সাইন ইন করলে আপনার প্রোফাইল দেখা যাবে।</span></p>
+        <a class="profile-button" href="account.html#account-access"><span class="en">Go to sign in</span><span class="bn" lang="bn">সাইন ইনে যান</span></a>
+      </section>
+
+      <div id="profile-content" class="profile-content" hidden>
+        <section class="profile-card" aria-labelledby="profile-card-title">
+          <div class="profile-rail" aria-hidden="true"></div>
+          <div class="profile-status-block">
+            <p class="profile-label"><span class="en">Membership status</span><span class="bn" lang="bn">সদস্যতার অবস্থা</span></p>
+            <h2 id="profile-status" class="profile-status">—</h2>
+            <p id="profile-status-copy" class="profile-status-copy"></p>
+          </div>
+          <div class="profile-fields">
+            <h2 id="profile-card-title"><span class="en">Profile details</span><span class="bn" lang="bn">প্রোফাইলের তথ্য</span></h2>
+            <form id="profile-form">
+              <label for="profile-name"><span class="en">Display name</span><span class="bn" lang="bn">প্রদর্শিত নাম</span></label>
+              <input id="profile-name" name="display_name" autocomplete="name" minlength="1" maxlength="100" required>
+              <label for="profile-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
+              <input id="profile-email" type="email" readonly aria-describedby="profile-email-note">
+              <p id="profile-email-note" class="profile-note"><span class="en">Email address is managed by account sign-in.</span><span class="bn" lang="bn">সাইন ইন সেটিংস থেকে ইমেইল ঠিকানা পরিচালিত হয়।</span></p>
+              <dl class="profile-meta">
+                <div><dt><span class="en">Role</span><span class="bn" lang="bn">ভূমিকা</span></dt><dd id="profile-role"></dd></div>
+                <div><dt><span class="en">Member since</span><span class="bn" lang="bn">সদস্য হয়েছেন</span></dt><dd id="profile-created"></dd></div>
+                <div><dt><span class="en">Email status</span><span class="bn" lang="bn">ইমেইলের অবস্থা</span></dt><dd id="profile-email-status"></dd></div>
+              </dl>
+              <button id="profile-save" class="profile-button" type="submit"><span class="en">Save changes</span><span class="bn" lang="bn">পরিবর্তন সংরক্ষণ</span></button>
+              <p id="profile-form-status" class="profile-form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="application-card" aria-labelledby="application-title">
+          <div class="application-heading">
+            <div>
+              <p class="profile-label"><span class="en">Membership</span><span class="bn" lang="bn">সদস্যতা</span></p>
+              <h2 id="application-title"><span class="en">Application details</span><span class="bn" lang="bn">আবেদনের তথ্য</span></h2>
+            </div>
+            <a id="profile-account-link" class="profile-text-link" href="account.html#account-access"><span class="en">Open account</span><span class="bn" lang="bn">অ্যাকাউন্ট খুলুন</span></a>
+          </div>
+          <div id="application-details" class="application-details"></div>
+        </section>
+
+        <div class="profile-actions">
+          <a class="profile-text-link" href="account.html#account-dashboard"><span class="en">Membership application and updates</span><span class="bn" lang="bn">সদস্যতার আবেদন ও খবর</span></a>
+          <button id="profile-signout" class="profile-text-button" type="button"><span class="en">Sign out</span><span class="bn" lang="bn">সাইন আউট</span></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  {{SITE_FOOTER}}
+  <script src="site.js" defer></script>
+  <script type="module" src="profile.js"></script>
+</body>
+</html>

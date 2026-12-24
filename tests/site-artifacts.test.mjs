@@ -12,12 +12,14 @@ const requiredPages = [
   "events.html",
   "contact.html",
   "account.html",
+  "profile.html",
   "bn/index.html",
   "bn/about.html",
   "bn/departments.html",
   "bn/events.html",
   "bn/contact.html",
   "bn/account.html",
+  "bn/profile.html",
 ];
 
 async function htmlFiles(directory) {
@@ -36,6 +38,8 @@ test("English and Bangla pages use short canonical filenames and legacy redirect
     await stat(path.join(publicRoot, relative));
   }
   const redirects = await readFile(path.join(publicRoot, "_redirects"), "utf8");
+  assert.match(redirects, /\/profile \/profile\.html 200/u);
+  assert.match(redirects, /\/bn\/profile \/bn\/profile\.html 200/u);
   for (const route of ["home", "about", "departments", "events", "contact", "account"]) {
     const target = route === "home" ? "/" : `/${route}.html`;
     const banglaTarget = route === "home" ? "/bn/" : `/bn/${route}.html`;

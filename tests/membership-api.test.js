@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { onRequestGet as getApplications, onRequestPost as postApplication } from "../functions/api/v1/applications.js";
 import { onRequestGet as getPublicConfig } from "../functions/api/v1/config.js";
 import { onRequestGet as getMember } from "../functions/api/v1/member.js";
+import { onRequestGet as getProfile, onRequestPatch as patchProfile } from "../functions/api/v1/profile.js";
 import { onRequestPatch as patchAdminMembers } from "../functions/api/v1/admin/members.js";
 import { onRequestPost as postAdminContent } from "../functions/api/v1/admin/content.js";
 import { onRequestPatch as patchAdminContent } from "../functions/api/v1/admin/content.js";
@@ -95,6 +96,10 @@ function installFetch({ authUser = user(), profiles = [profile()], applications 
     if (url.pathname === "/rest/v1/member_profiles") {
       const targetUser = url.searchParams.get("user_id")?.slice(3);
       const rows = targetUser ? profiles.filter((row) => row.user_id === targetUser) : profiles;
+      if (init.method === "PATCH") {
+        const body = JSON.parse(init.body);
+        return Response.json(rows.map((row) => ({ ...row, display_name: body.display_name })));
+      }
       return Response.json(rows);
     }
     if (url.pathname === "/rest/v1/join_applications") {
@@ -121,6 +126,65 @@ function installFetch({ authUser = user(), profiles = [profile()], applications 
   };
   return calls;
 }
+
+test("members can read their own profile and update only their display name", async () => {
+  const calls = installFetch();
+  const read = await getProfile({ request: makeRequest("/api/v1/profile"), env });
+  assert.equal(read.status, 200);
+  assert.deepEqual(await read.json(), {
+    profile: profile(),
+    email: "member@example.org",
+    emailVerified: true,
+  });
+
+  const updated = await patchProfile({
+    request: makeRequest("/api/v1/profile", { method: "PATCH", body: { display_name: "  Member Updated  " } }),
+    env,
+  });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).profile.display_name, "Member Updated");
+  const update = calls.find((call) => call.url.pathname === "/rest/v1/member_profiles" && call.init.method === "PATCH");
+  assert.equal(update.url.searchParams.get("user_id"), `eq.${userId}`);
+  assert.deepEqual(JSON.parse(update.init.body), { display_name: "Member Updated" });
+  assert.equal(update.init.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
+  assert.equal(update.init.headers.authorization, `Bearer ${token}`);
+});
+
+test("profile reads require a valid user session", async () => {
+  const calls = installFetch({ authUser: null });
+  const response = await getProfile({ request: makeRequest("/api/v1/profile"), env });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "authentication_required" });
+  assert.equal(calls.some((call) => call.url.pathname === "/rest/v1/member_profiles"), false);
+});
+
+test("profile updates reject cross-origin, unverified, and invalid requests", async () => {
+  const calls = installFetch();
+  const crossOrigin = await patchProfile({
+    request: makeRequest("/api/v1/profile", { method: "PATCH", requestOrigin: "https://attacker.example", body: { display_name: "Name" } }),
+    env,
+  });
+  assert.equal(crossOrigin.status, 403);
+
+  const unverifiedCalls = installFetch({ authUser: user({ email_confirmed_at: null }) });
+  const unverified = await patchProfile({
+    request: makeRequest("/api/v1/profile", { method: "PATCH", body: { display_name: "Name" } }),
+    env,
+  });
+  assert.equal(unverified.status, 403);
+  assert.deepEqual(await unverified.json(), { error: "email_verification_required" });
+
+  const invalidCalls = installFetch();
+  const invalid = await patchProfile({
+    request: makeRequest("/api/v1/profile", { method: "PATCH", body: { display_name: "\u0001" } }),
+    env,
+  });
+  assert.equal(invalid.status, 422);
+  assert.deepEqual(await invalid.json(), { error: "validation_failed" });
+  assert.equal(calls.some((call) => call.init.method === "PATCH"), false);
+  assert.equal(unverifiedCalls.some((call) => call.init.method === "PATCH"), false);
+  assert.equal(invalidCalls.some((call) => call.init.method === "PATCH"), false);
+});
 
 test("application creation requires same-origin JSON and an authenticated session", async () => {
   const calls = installFetch();

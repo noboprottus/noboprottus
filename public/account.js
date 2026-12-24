@@ -16,7 +16,8 @@ import { parseAuthCallback } from "./account-auth.js";
       signupSession: "Account created. Your email address still needs verification before member access.",
       emailConfirmed: "Your email is confirmed. You are signed in and can continue to your account.",
       loginSuccess: "Signed in.",
-      loginFailed: "We could not sign you in. Check your email and password, then try again.",
+      loginWorking: "Signing in…",
+      loginFailed: "Sign-in did not complete. Check your email and password, then try again. If the spam check expired, complete it again.",
       signupFailed: "We could not create this account. Check the details or try another email address.",
       recoverySent: "If an account uses that address, a password reset link will arrive by email.",
       recoveryFailed: "We could not send a reset link. Please try again later.",
@@ -77,7 +78,8 @@ import { parseAuthCallback } from "./account-auth.js";
       signupSession: "অ্যাকাউন্ট তৈরি হয়েছে। সদস্য সুবিধার আগে ইমেইল ঠিকানা যাচাই করতে হবে।",
       emailConfirmed: "আপনার ইমেইল যাচাই হয়েছে। আপনি সাইন ইন করেছেন এবং অ্যাকাউন্টে যেতে পারবেন।",
       loginSuccess: "সাইন ইন হয়েছে।",
-      loginFailed: "সাইন ইন করা যায়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন।",
+      loginWorking: "সাইন ইন হচ্ছে…",
+      loginFailed: "সাইন ইন সম্পন্ন হয়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন। স্প্যাম যাচাইয়ের মেয়াদ শেষ হলে আবার সম্পন্ন করুন।",
       signupFailed: "অ্যাকাউন্ট তৈরি করা যায়নি। তথ্য দেখুন বা অন্য ইমেইল ব্যবহার করুন।",
       recoverySent: "এই ঠিকানায় অ্যাকাউন্ট থাকলে ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।",
       recoveryFailed: "রিসেট লিংক পাঠানো যায়নি। পরে আবার চেষ্টা করুন।",
@@ -176,7 +178,6 @@ import { parseAuthCallback } from "./account-auth.js";
     };
     authCaptchaToken = "";
     if (window.turnstile && authCaptchaWidgetId !== null) window.turnstile.reset(authCaptchaWidgetId);
-    showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
     return requestBody;
   }
 
@@ -241,7 +242,8 @@ import { parseAuthCallback } from "./account-auth.js";
       method,
       headers,
       body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
-      cache: "no-store"
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error("auth_request_failed");
@@ -604,6 +606,7 @@ import { parseAuthCallback } from "./account-auth.js";
         try {
           await loadApplicationState();
           if (authCallback?.type === "signup") showStatus($("#account-status"), message("emailConfirmed"));
+          if (location.hash === "#account-dashboard") requestAnimationFrame(() => $("#account-dashboard").scrollIntoView({ block: "start" }));
         }
         catch { clearSession(); showStatus($("#account-status"), message("loadFailed")); }
       } else if (!$("#password-update-panel").hidden) {
@@ -620,13 +623,14 @@ import { parseAuthCallback } from "./account-auth.js";
     event.preventDefault();
     const form = event.currentTarget;
     setBusy(form, true);
+    showStatus($("#signin-status"), message("loginWorking"));
     try {
       const response = await authRequest("token?grant_type=password", { email: localizedField(form, "email"), password: localizedField(form, "password") }, "POST", "", true);
       saveSession(response);
-      showStatus($("#signin-status"), message("loginSuccess"));
-      await loadApplicationState();
+      location.replace("/profile");
     } catch {
       showStatus($("#signin-status"), message("loginFailed"));
+      if (config?.turnstileSiteKey) showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
     } finally { setBusy(form, false); }
   });
 
@@ -643,7 +647,7 @@ import { parseAuthCallback } from "./account-auth.js";
       }, "POST", "", true);
       if (response.access_token && response.refresh_token) saveSession(response);
       showStatus($("#signup-status"), response.access_token ? message("signupSession") : message("signupSuccess"));
-      if (response.access_token) await loadApplicationState();
+      if (response.access_token && response.refresh_token) location.replace("/profile");
       form.reset();
     } catch { showStatus($("#signup-status"), message("signupFailed")); }
     finally { setBusy(form, false); }
@@ -670,8 +674,7 @@ import { parseAuthCallback } from "./account-auth.js";
       if (!active) throw new Error("session_missing");
       await authRequest("user", { password: localizedField(form, "password") }, "PUT", active.access_token);
       showStatus($("#password-update-status"), message("passwordChanged"));
-      $("#password-update-panel").hidden = true;
-      await loadApplicationState();
+      location.replace("/profile");
     } catch { showStatus($("#password-update-status"), message("passwordChangeFailed")); }
     finally { setBusy(form, false); }
   });

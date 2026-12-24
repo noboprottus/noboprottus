@@ -19,6 +19,9 @@ PAGE_FILES = {
     "contact.html": "contact.html",
     "account.html": "account.html",
 }
+PRIVATE_PAGE_FILES = {
+    "profile.html": "profile.html",
+}
 NAV_LINKS = {
     "HOME_HREF": "index.html",
     "ABOUT_HREF": "about.html",
@@ -26,6 +29,7 @@ NAV_LINKS = {
     "EVENTS_HREF": "events.html",
     "CONTACT_HREF": "contact.html",
     "ACCOUNT_HREF": "account.html",
+    "PROFILE_HREF": "profile.html",
 }
 LEGACY_PAGE_REDIRECTS = {
     "noboprottus-home.html": "index.html",
@@ -152,7 +156,7 @@ def main() -> None:
 
     common_header = (SOURCE / "partials" / "header.html").read_text(encoding="utf-8")
     common_footer = (SOURCE / "partials" / "footer.html").read_text(encoding="utf-8")
-    for input_name, output_name in PAGE_FILES.items():
+    for input_name, output_name in {**PAGE_FILES, **PRIVATE_PAGE_FILES}.items():
         source = (SOURCE / "pages" / input_name).read_text(encoding="utf-8")
         active_page = next((key for key, value in NAV_LINKS.items() if value == output_name), None)
         header = render_partial(common_header, active_page)
@@ -186,8 +190,12 @@ def main() -> None:
         ])
         (OUTPUT / old_name).unlink(missing_ok=True)
         (OUTPUT / "bn" / old_name).unlink(missing_ok=True)
+    redirects.extend([
+        "/profile /profile.html 200",
+        "/bn/profile /bn/profile.html 200",
+    ])
     (OUTPUT / "_redirects").write_text("\n".join(redirects) + "\n", encoding="utf-8", newline="\n")
-    print(f"Built {len(PAGE_FILES)} pages in English and Bengali into {OUTPUT}.")
+    print(f"Built {len(PAGE_FILES) + len(PRIVATE_PAGE_FILES)} pages in English and Bengali into {OUTPUT}.")
     if not base_url:
         print("Set NOBOPROTTUS_SITE_URL to add canonical, hreflang, Open Graph, and Twitter metadata.")
 

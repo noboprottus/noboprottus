@@ -59,9 +59,9 @@ The membership, authenticated-content, and explicit private-table deny-policy mi
 
 ## Current production release (2026-12-24)
 
-The production backend is on the `web` branch, with the latest deployed code currently at commit `aedaa05`; the Auth confirmation callback fix is being prepared locally. Account and contact forms are available at `/account` and `/contact`; Pages redirects the `.html` paths to these clean URLs. Old `noboprottus-*.html` paths redirect to the short names.
+The production backend is on the `web` branch at commit `ceec331` (Pages deployment `f30f183b-1432-4399-b2fa-619fd56afc6a`). Account and contact forms are available at `/account` and `/contact`; Pages redirects the `.html` paths to these clean URLs. Old `noboprottus-*.html` paths redirect to the short names.
 
 The deployed runtime config returns only the Supabase URL, publishable key, and Turnstile site key. Anonymous member, application, and admin API requests return 401. Public Events and Gallery APIs return empty lists until approved content is added. A production request with a deliberately invalid Turnstile token returned 400 before any contact insert.
 
-The current local suite passes 67/67 tests, and the Python page build passes. Production Auth email confirmation is enabled and one account is confirmed, but the Auth URL Configuration currently falls back to `localhost:3000`; set the Site URL and redirect allowlist above before signing in. The callback fix also needs its Pages deployment. Signup creates a pending member; staff features require controlled admin provisioning. A successful contact test stores a real message, so use it only when a real test submission is intended.
+The current local suite passes 67/67 tests, and the Python page build passes. Production Auth email confirmation is enabled and one account is confirmed, but the Auth URL Configuration currently falls back to `localhost:3000`; set the Site URL and redirect allowlist above before signing in. Signup confirmation and recovery callbacks are now processed by the deployed account page. Signup creates a pending member; staff features require controlled admin provisioning. A successful contact test stores a real message, so use it only when a real test submission is intended.
 

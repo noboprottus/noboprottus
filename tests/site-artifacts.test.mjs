@@ -51,6 +51,10 @@ test("static pages have no inline script/style and local links resolve", async (
   assert.match(headers, /Content-Security-Policy:[^\r\n]*script-src 'self' https:\/\/challenges\.cloudflare\.com/u);
   assert.doesNotMatch(headers, /unsafe-inline/u);
 
+  const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
+  assert.match(accountScript, /from "\.\/account-auth\.js"/u);
+  await stat(path.join(publicRoot, "account-auth.js"));
+
   for (const file of await htmlFiles(publicRoot)) {
     const markup = await readFile(file, "utf8");
     assert.doesNotMatch(markup, /<script\b(?![^>]*\bsrc\s*=)[^>]*>/iu, `${file} must not contain an inline script`);

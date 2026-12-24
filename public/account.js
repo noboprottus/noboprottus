@@ -1,3 +1,5 @@
+import { parseAuthCallback } from "./account-auth.js";
+
 (() => {
   "use strict";
 
@@ -12,6 +14,7 @@
       configFailed: "The account service could not be reached. Please try again later.",
       signupSuccess: "Account created. Check your email to verify it, then sign in and submit your membership application.",
       signupSession: "Account created. Your email address still needs verification before member access.",
+      emailConfirmed: "Your email is confirmed. You are signed in and can continue to your account.",
       loginSuccess: "Signed in.",
       loginFailed: "We could not sign you in. Check your email and password, then try again.",
       signupFailed: "We could not create this account. Check the details or try another email address.",
@@ -72,6 +75,7 @@
       configFailed: "অ্যাকাউন্ট সেবায় সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।",
       signupSuccess: "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে সাইন ইন করুন, তারপর সদস্যতার আবেদন দিন।",
       signupSession: "অ্যাকাউন্ট তৈরি হয়েছে। সদস্য সুবিধার আগে ইমেইল ঠিকানা যাচাই করতে হবে।",
+      emailConfirmed: "আপনার ইমেইল যাচাই হয়েছে। আপনি সাইন ইন করেছেন এবং অ্যাকাউন্টে যেতে পারবেন।",
       loginSuccess: "সাইন ইন হয়েছে।",
       loginFailed: "সাইন ইন করা যায়নি। ইমেইল ও পাসওয়ার্ড দেখে আবার চেষ্টা করুন।",
       signupFailed: "অ্যাকাউন্ট তৈরি করা যায়নি। তথ্য দেখুন বা অন্য ইমেইল ব্যবহার করুন।",
@@ -585,17 +589,22 @@
       };
       prepareAuthCaptcha(config.turnstileSiteKey);
       configStatus.hidden = true;
-      const recoveryHash = new URLSearchParams(location.hash.replace(/^#/u, ""));
-      if (recoveryHash.get("type") === "recovery" && recoveryHash.get("access_token") && recoveryHash.get("refresh_token")) {
-        saveSession({ access_token: recoveryHash.get("access_token"), refresh_token: recoveryHash.get("refresh_token"), expires_in: recoveryHash.get("expires_in") || 3600 });
+      const authCallback = parseAuthCallback(location.hash);
+      if (authCallback) {
+        saveSession(authCallback.session);
         history.replaceState(null, "", `${location.pathname}${location.search}`);
-        $("#password-update-panel").hidden = false;
-        $("#auth-panels").hidden = true;
-        $("#recovery-panel").hidden = true;
+        if (authCallback.type === "recovery") {
+          $("#password-update-panel").hidden = false;
+          $("#auth-panels").hidden = true;
+          $("#recovery-panel").hidden = true;
+        }
       }
       const active = await getSession();
       if (active) {
-        try { await loadApplicationState(); }
+        try {
+          await loadApplicationState();
+          if (authCallback?.type === "signup") showStatus($("#account-status"), message("emailConfirmed"));
+        }
         catch { clearSession(); showStatus($("#account-status"), message("loadFailed")); }
       } else if (!$("#password-update-panel").hidden) {
         // Password reset form is already visible.
@@ -626,7 +635,7 @@
     const form = event.currentTarget;
     setBusy(form, true);
     try {
-      const redirect = `${location.origin}/account.html`;
+      const redirect = new URL("/account", location.origin).toString();
       const response = await authRequest(`signup?redirect_to=${encodeURIComponent(redirect)}`, {
         email: localizedField(form, "email"),
         password: localizedField(form, "password"),
@@ -645,7 +654,7 @@
     const form = event.currentTarget;
     setBusy(form, true);
     try {
-      const redirect = `${location.origin}/account.html`;
+      const redirect = new URL("/account", location.origin).toString();
       await authRequest(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email: localizedField(form, "email") }, "POST", "", true);
       showStatus($("#recovery-status"), message("recoverySent"));
     } catch { showStatus($("#recovery-status"), message("recoveryFailed")); }

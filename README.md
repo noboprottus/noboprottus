@@ -70,7 +70,7 @@ Supabase's Security Advisor reports that leaked-password protection is disabled.
 ### Current operations check (2026-12-24)
 
 - Supabase MCP lists all six repository migrations. Security, performance, and health checks completed; leaked-password protection is the only reported issue.
-- GitHub Backend validation passed on `74f4d64`, including backend and migration tests, the site build, and Pages Functions compilation.
+- GitHub Backend validation passed on `74f4d64` and the latest README-only commit `4fa104c` ([run 51618026876](https://github.com/noboprottus/noboprottus/actions/runs/51618026876)); both runs covered backend and migration tests, the site build, and Pages Functions compilation.
 - The scheduled Supabase keep-alive run passed on `main` ([run 51561604734](https://github.com/noboprottus/noboprottus/actions/runs/51561604734)). The latest successful encrypted backup run is [51332459862](https://github.com/noboprottus/noboprottus/actions/runs/51332459862); decrypt and restore remain unverified.
 - Production GET checks return 200 for config, events, gallery, account, and contact routes. Member, application, and admin reads return 401 without a session.
 

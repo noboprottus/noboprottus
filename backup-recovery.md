@@ -70,16 +70,45 @@ psql --password --single-transaction --variable ON_ERROR_STOP=1 `
 
 Supabase's [CLI restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) documents the logical restore order and the separate migration-history step. If the restore reports a permission issue involving platform-managed roles, follow that guide's troubleshooting notes instead of changing production grants.
 
+## Recreate the retention cron job
+
+The logical dump does not preserve scheduled cron jobs. Enable `pg_cron` in the disposable project's Extensions settings, then run the tracked [restore SQL](supabase/recovery/restore_contact_retention_job.sql) against that target. It recreates the daily job that removes contact messages older than 90 days, rate-limit rows older than one day, and applications older than 90 days. This is separate from the database dump and must be checked during the recovery drill.
+
 ## Verify and clean up
 
-Check only aggregate and schema state:
+Check only aggregate and schema state. The migration ledger should list these six versions:
+
+| Version | Migration |
+| --- | --- |
+| `20261221000000` | `backend` |
+| `20261222000000` | `contact_rate_limit` |
+| `20261223195318` | `membership_auth` |
+| `20261223195505` | `combine_authenticated_content_policies` |
+| `20261223200023` | `deny_client_access_to_private_tables` |
+| `20261224152243` | `grant_timezone_validator_service_role` |
 
 ```powershell
 psql --password --dbname $targetDb --command `
   "select version, name from supabase_migrations.schema_migrations order by version;"
 ```
 
-Confirm the six expected migration versions match this repository, the public tables and RLS policies exist, and the expected Auth user count is restored. Do not print or copy user rows, password hashes, or session tokens.
+Check that public tables have RLS enabled and the service-role timezone validator grant is restored while client roles remain denied:
+
+```powershell
+psql --password --dbname $targetDb --command `
+  "select c.relname as table_name, c.relrowsecurity as rls_enabled from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' order by c.relname;"
+psql --password --dbname $targetDb --command `
+  "select has_function_privilege('service_role', 'public.is_valid_iana_timezone(text)', 'execute') as service_role, has_function_privilege('anon', 'public.is_valid_iana_timezone(text)', 'execute') as anon, has_function_privilege('authenticated', 'public.is_valid_iana_timezone(text)', 'execute') as authenticated;"
+```
+
+Confirm the expected Auth user count is restored. Do not print or copy user rows, password hashes, or session tokens.
+
+Confirm the restored retention job is present and active:
+
+```powershell
+psql --password --dbname $targetDb --command `
+  "select jobname, schedule, active from cron.job where jobname = 'noboprottus-purge-contact-messages';"
+```
 
 The restore copies Auth user data and sessions into the target. If the test project will remain accessible, delete restored sessions in that target so no copied refresh tokens remain:
 

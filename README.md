@@ -59,7 +59,7 @@ The membership, authenticated-content, and explicit private-table deny-policy mi
 
 ## Current production release (2026-12-24)
 
-The production backend code is on the `web` branch at commit `ceec331`; the latest Pages deployment is `bb46edec-80e9-4cb9-9a57-c874daa5025c` from documentation commit `473e1ad`. Account and contact forms are available at `/account` and `/contact`; Pages redirects the `.html` paths to these clean URLs. Old `noboprottus-*.html` paths redirect to the short names.
+The deployed backend code is from commit `ceec331`; later documentation and migration-ledger commits changed no runtime code. Account and contact forms are available at `/account` and `/contact`; Pages redirects the `.html` paths to these clean URLs. Old `noboprottus-*.html` paths redirect to the short names.
 
 The deployed runtime config returns only the Supabase URL, publishable key, and Turnstile site key. Anonymous member, application, and admin API requests return 401. Public Events and Gallery APIs return empty lists until approved content is added. A production request with a deliberately invalid Turnstile token returned 400 before any contact insert.
 

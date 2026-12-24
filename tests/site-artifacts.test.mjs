@@ -88,9 +88,14 @@ test("robots and sitemap expose public clean URLs and leave private profiles out
   assert.match(about, /hreflang="bn" href="https:\/\/noboprottus\.devs\.surf\/bn\/about"/u);
 });
 
-test("every account password field has an accessible show and hide control", async () => {
+test("account access uses one card and keeps password visibility controls", async () => {
   const account = await readFile(path.join(publicRoot, "account.html"), "utf8");
-  for (const id of ["signin-password", "signup-password", "new-password"]) {
+  assert.match(account, /<section class="account-panel auth-card" id="auth-panels"/u);
+  assert.match(account, /data-auth-mode-button="signin"/u);
+  assert.match(account, /data-auth-mode-button="signup"/u);
+  assert.match(account, /id="auth-captcha-panel"/u);
+  assert.doesNotMatch(account, /Your place to take part\./u);
+  for (const id of ["auth-password", "new-password"]) {
     assert.match(account, new RegExp(`<input id="${id}"[^>]*type="password"`, "u"));
     assert.match(account, new RegExp(`<button[^>]*data-password-toggle[^>]*aria-controls="${id}"[^>]*aria-pressed="false"`, "u"));
   }

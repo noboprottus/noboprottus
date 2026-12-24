@@ -166,6 +166,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   let profile = null;
   let authCaptchaToken = "";
   let authCaptchaWidgetId = null;
+  let authMode = "signin";
 
   function loadSession() {
     try {
@@ -324,6 +325,44 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     element.textContent = text;
   }
 
+  function setAuthMode(mode) {
+    if (!["signin", "signup", "recovery", "update"].includes(mode)) return;
+    authMode = mode;
+    const isUpdate = mode === "update";
+    const isRecovery = mode === "recovery";
+    const isSignup = mode === "signup";
+    const passwordRequired = mode === "signin" || isSignup;
+
+    $("#auth-mode-switch").hidden = isRecovery || isUpdate;
+    $("#auth-form").hidden = isUpdate;
+    $("#password-update-panel").hidden = !isUpdate;
+    $("#auth-name-field").hidden = !isSignup;
+    $("#auth-password-field").hidden = isRecovery || isUpdate;
+    $("#auth-name").required = isSignup;
+    $("#auth-password").required = passwordRequired;
+    $("#auth-password").minLength = isSignup ? 8 : -1;
+    $("#auth-password").autocomplete = isSignup ? "new-password" : "current-password";
+    $("#auth-email").autocomplete = mode === "signin" ? "username" : "email";
+    $("[data-show-recovery]").hidden = mode !== "signin";
+    $("[data-hide-recovery]").hidden = !isRecovery;
+    $("#auth-captcha-panel").hidden = isUpdate || !config?.turnstileSiteKey;
+
+    $$('[data-auth-title]').forEach((title) => { title.hidden = title.dataset.authTitle !== mode; });
+    $$('[data-auth-submit]').forEach((label) => { label.hidden = label.dataset.authSubmit !== mode; });
+    $$('[data-auth-password-label]').forEach((label) => { label.hidden = label.dataset.authPasswordLabel !== (isSignup ? "signup" : "signin"); });
+    $$("[data-auth-mode-button]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.authModeButton === mode));
+    });
+
+    ["signin-status", "signup-status", "recovery-status"].forEach((id) => showStatus($("#" + id), ""));
+    const password = $("#auth-password");
+    password.type = "password";
+    const toggle = $("[data-password-toggle][aria-controls='auth-password']");
+    toggle.setAttribute("aria-pressed", "false");
+    $("[data-show-label]", toggle).hidden = false;
+    $("[data-hide-label]", toggle).hidden = true;
+  }
+
   function setBusy(form, busy) {
     $$("button[type='submit']", form).forEach((button) => {
       button.disabled = busy;
@@ -397,7 +436,6 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     $("#member-name").textContent = profile.display_name ? ` ${profile.display_name}` : "";
     $("#account-dashboard").hidden = false;
     $("#auth-panels").hidden = true;
-    $("#recovery-panel").hidden = true;
     const app = data.application || null;
     const state = profile.approval_status || (app ? app.status : "pending");
     if (state === "approved") {
@@ -652,6 +690,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
 
   async function init() {
     const configStatus = $("#config-message");
+    configStatus.hidden = false;
     showStatus(configStatus, message("configLoading"));
     try {
       const response = await fetch("/api/v1/config", { headers: { accept: "application/json" }, cache: "no-store" });
@@ -674,21 +713,19 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
         saveSession(authCallback.session);
         history.replaceState(null, "", `${location.pathname}${location.search}`);
         if (authCallback.type === "recovery") {
-          $("#password-update-panel").hidden = false;
-          $("#auth-panels").hidden = true;
-          $("#recovery-panel").hidden = true;
+          setAuthMode("update");
         }
       }
       const active = await getSession();
-      if (active) {
+      if (active && authCallback?.type !== "recovery") {
         try {
           await loadApplicationState();
           if (authCallback?.type === "signup") showStatus($("#account-status"), message("emailConfirmed"));
           if (location.hash === "#account-dashboard") requestAnimationFrame(() => $("#account-dashboard").scrollIntoView({ block: "start" }));
         }
         catch { clearSession(); showStatus($("#account-status"), message("loadFailed")); }
-      } else if (!$("#password-update-panel").hidden) {
-        // Password reset form is already visible.
+      } else if (authCallback?.type === "recovery" || !$("#password-update-panel").hidden) {
+        // Keep the password reset form inside the account card.
       } else {
         $("#account-dashboard").hidden = true;
       }
@@ -697,26 +734,59 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     }
   }
 
-  $("#signin-form").addEventListener("submit", async (event) => {
+  $("#auth-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    const mode = authMode;
     setBusy(form, true);
-    showStatus($("#signin-status"), message("loginWorking"));
+    if (mode === "signin") showStatus($("#signin-status"), message("loginWorking"));
     try {
-      const response = await authRequest("token?grant_type=password", { email: localizedField(form, "email"), password: localizedField(form, "password") }, "POST", "", true);
-      saveSession(response);
-      location.replace("/profile");
+      if (mode === "signin") {
+        const response = await authRequest("token?grant_type=password", { email: localizedField(form, "email"), password: localizedField(form, "password") }, "POST", "", true);
+        saveSession(response);
+        location.replace("/profile");
+        return;
+      }
+      if (mode === "signup") {
+        const redirect = new URL("/account", location.origin).toString();
+        const response = await authRequest(`signup?redirect_to=${encodeURIComponent(redirect)}`, {
+          email: localizedField(form, "email"),
+          password: localizedField(form, "password"),
+          data: { full_name: localizedField(form, "full_name") }
+        }, "POST", "", true);
+        if (response.access_token && response.refresh_token) {
+          saveSession(response);
+          location.replace("/profile");
+        } else {
+          const status = response.access_token ? "signupSession" : "signupSuccess";
+          form.reset();
+          setAuthMode("signup");
+          showStatus($("#signup-status"), message(status));
+        }
+        return;
+      }
+      if (mode === "recovery") {
+        const redirect = new URL("/account", location.origin).toString();
+        await authRequest(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email: localizedField(form, "email") }, "POST", "", true);
+        showStatus($("#recovery-status"), message("recoverySent"));
+      }
     } catch (error) {
-      const statusKey = ({
-        captcha: "loginCaptchaFailed",
-        unconfirmed: "loginUnconfirmed",
-        rate_limited: "loginRateLimited",
-        timeout: "loginTimedOut",
-        invalid_credentials: "loginInvalid",
-        network: "loginConnectionFailed",
-        failed: "loginFailed"
-      })[classifySignInError(error)];
-      showStatus($("#signin-status"), message(statusKey));
+      if (mode === "signin") {
+        const statusKey = ({
+          captcha: "loginCaptchaFailed",
+          unconfirmed: "loginUnconfirmed",
+          rate_limited: "loginRateLimited",
+          timeout: "loginTimedOut",
+          invalid_credentials: "loginInvalid",
+          network: "loginConnectionFailed",
+          failed: "loginFailed"
+        })[classifySignInError(error)];
+        showStatus($("#signin-status"), message(statusKey));
+      } else if (mode === "signup") {
+        showStatus($("#signup-status"), message("signupFailed"));
+      } else if (mode === "recovery") {
+        showStatus($("#recovery-status"), message("recoveryFailed"));
+      }
       if (config?.turnstileSiteKey) showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
     } finally { setBusy(form, false); }
   });
@@ -733,37 +803,6 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     });
   });
 
-  $("#signup-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(form, true);
-    try {
-      const redirect = new URL("/account", location.origin).toString();
-      const response = await authRequest(`signup?redirect_to=${encodeURIComponent(redirect)}`, {
-        email: localizedField(form, "email"),
-        password: localizedField(form, "password"),
-        data: { full_name: localizedField(form, "full_name") }
-      }, "POST", "", true);
-      if (response.access_token && response.refresh_token) saveSession(response);
-      showStatus($("#signup-status"), response.access_token ? message("signupSession") : message("signupSuccess"));
-      if (response.access_token && response.refresh_token) location.replace("/profile");
-      form.reset();
-    } catch { showStatus($("#signup-status"), message("signupFailed")); }
-    finally { setBusy(form, false); }
-  });
-
-  $("#recovery-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(form, true);
-    try {
-      const redirect = new URL("/account", location.origin).toString();
-      await authRequest(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email: localizedField(form, "email") }, "POST", "", true);
-      showStatus($("#recovery-status"), message("recoverySent"));
-    } catch { showStatus($("#recovery-status"), message("recoveryFailed")); }
-    finally { setBusy(form, false); }
-  });
-
   $("#password-update-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -778,8 +817,17 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     finally { setBusy(form, false); }
   });
 
-  $("[data-show-recovery]").addEventListener("click", () => { $("#recovery-panel").hidden = false; $("#recovery-email").focus(); });
-  $("[data-hide-recovery]").addEventListener("click", () => { $("#recovery-panel").hidden = true; $("#signin-email").focus(); });
+  $$("#auth-mode-switch [data-auth-mode-button]").forEach((button) => {
+    button.addEventListener("click", () => setAuthMode(button.dataset.authModeButton));
+  });
+  $("[data-show-recovery]").addEventListener("click", () => {
+    setAuthMode("recovery");
+    $("#auth-email").focus();
+  });
+  $("[data-hide-recovery]").addEventListener("click", () => {
+    setAuthMode("signin");
+    $("#auth-email").focus();
+  });
 
   $("#application-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -807,14 +855,16 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     clearSession();
     $("#account-dashboard").hidden = true;
     $("#auth-panels").hidden = false;
-    $("#signin-password").value = "";
+    setAuthMode("signin");
+    $("#auth-password").value = "";
     showStatus($("#signin-status"), failed ? message("signoutFailed") : message("signedOut"));
-    $("#signin-email").focus();
+    $("#auth-email").focus();
   });
 
   $("#announcement-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "announcement"); });
   $("#event-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "event"); });
   $("#gallery-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "gallery"); });
 
+  setAuthMode("signin");
   void init();
 })();

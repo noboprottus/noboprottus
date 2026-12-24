@@ -71,7 +71,7 @@ The bilingual profile page is live at `/profile` and `/bn/profile`; both clean U
 Successful sign-in, signup that returns an active session, and password recovery now route to `/profile`. The sign-in form shows an in-progress status, times out after 15 seconds, and leaves a retry message visible if authentication fails. Verified users can update their own display name. The profile API uses the user's JWT and the existing self-only RLS and column grant; no schema migration was needed.
 
 Every password field on the account page has an accessible Show/Hide control. Sign-in errors distinguish invalid credentials, unconfirmed email, failed CAPTCHA, rate limits, timeout, and network failure. The Cloudflare Turnstile widget is allowed on `noboprottus.devs.surf`; Supabase's public Auth settings do not expose the configured CAPTCHA secret, so a CAPTCHA-specific sign-in error should be checked against Supabase Dashboard → Authentication → Bot and Abuse Protection.
-The sign-in and account-creation cards stretch to the same height on desktop and stack naturally on narrow screens.
+Account access uses one centered card with Sign in and Create account modes. Password recovery and the Turnstile check stay inside the card, and the large member-area hero has been removed.
 
 The executive staff workspace now includes a private contact inbox. It reads the newest 200 messages through an admin-authenticated Pages Function and offers a direct email reply link. Contact messages remain inaccessible through the public Data API and continue to be removed by the existing 90-day cleanup job.
 

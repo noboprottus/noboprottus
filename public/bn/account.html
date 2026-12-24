@@ -58,79 +58,56 @@
 
 
 <main id="main" class="account-main">
-  <section class="page-hero page-hero-inner" aria-labelledby="account-title">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker"><span class="en">Member area</span><span class="bn" lang="bn">সদস্য এলাকা</span></p>
-        <h1 class="heading" id="account-title"><span class="en">Your place to take part.</span><span class="bn" lang="bn">অংশ নেওয়ার জন্য আপনার জায়গা।</span></h1>
-        <p class="lede"><span class="en">Create an account, apply to join, and keep up with member updates.</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন, সদস্য হওয়ার আবেদন করুন এবং সদস্যদের খবর জানুন।</span></p>
-      </div>
-      <div class="account-hero-note">
-        <p><span class="en">New accounts begin with access to public pages. A staff member reviews each membership application before member access is granted.</span><span class="bn" lang="bn">নতুন অ্যাকাউন্টে প্রথমে শুধু সবার জন্য উন্মুক্ত পৃষ্ঠা দেখা যাবে। সদস্যদের সুবিধা দেওয়ার আগে কর্মীরা প্রতিটি আবেদন পর্যালোচনা করবেন।</span></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="account-access" aria-labelledby="access-title">
+  <section class="section account-access" id="account-access" aria-labelledby="auth-card-title">
     <div class="wrap">
-      <p class="kicker"><span class="en">Account access</span><span class="bn" lang="bn">অ্যাকাউন্টে প্রবেশ</span></p>
-      <h2 class="heading section-heading" id="access-title"><span class="en">Sign in or create an account</span><span class="bn" lang="bn">সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন</span></h2>
-      <p id="config-message" class="account-message" role="status" aria-live="polite" hidden></p>
-      <div class="account-grid" id="auth-panels">
-        <section class="account-panel" aria-labelledby="signin-title">
-          <h3 class="heading" id="signin-title"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></h3>
-          <form id="signin-form">
-            <label for="signin-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
-            <input id="signin-email" name="email" type="email" autocomplete="username" maxlength="254" required>
-            <label for="signin-password"><span class="en">Password</span><span class="bn" lang="bn">পাসওয়ার্ড</span></label>
+      <section class="account-panel auth-card" id="auth-panels" aria-labelledby="auth-card-title">
+        <div class="auth-mode-switch" id="auth-mode-switch" role="group" aria-labelledby="auth-mode-label">
+          <span class="visually-hidden" id="auth-mode-label"><span class="en">Account action</span><span class="bn" lang="bn">অ্যাকাউন্টের কাজ</span></span>
+          <button class="auth-mode-button" type="button" data-auth-mode-button="signin" aria-controls="auth-form" aria-pressed="true"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></button>
+          <button class="auth-mode-button" type="button" data-auth-mode-button="signup" aria-controls="auth-form" aria-pressed="false"><span class="en">Create account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></button>
+        </div>
+        <h1 class="heading auth-card-title" id="auth-card-title">
+          <span data-auth-title="signin"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></span>
+          <span data-auth-title="signup" hidden><span class="en">Create an account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></span>
+          <span data-auth-title="recovery" hidden><span class="en">Reset your password</span><span class="bn" lang="bn">পাসওয়ার্ড পুনরায় সেট করুন</span></span>
+          <span data-auth-title="update" hidden><span class="en">Choose a new password</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড দিন</span></span>
+        </h1>
+        <p id="config-message" class="account-message" role="status" aria-live="polite" hidden></p>
+        <form id="auth-form">
+          <div id="auth-name-field" hidden>
+            <label for="auth-name"><span class="en">Your name</span><span class="bn" lang="bn">আপনার নাম</span></label>
+            <input id="auth-name" name="full_name" autocomplete="name" minlength="1" maxlength="100">
+          </div>
+          <label for="auth-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
+          <input id="auth-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+          <div id="auth-password-field">
+            <label for="auth-password">
+              <span data-auth-password-label="signin"><span class="en">Password</span><span class="bn" lang="bn">পাসওয়ার্ড</span></span>
+              <span data-auth-password-label="signup" hidden><span class="en">Password (at least 8 characters)</span><span class="bn" lang="bn">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></span>
+            </label>
             <div class="password-control">
-              <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
-              <button class="password-toggle" type="button" data-password-toggle aria-controls="signin-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+              <button class="password-toggle" type="button" data-password-toggle aria-controls="auth-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
             </div>
-            <button class="button button-primary" type="submit"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></button>
-            <p class="form-status" id="signin-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          </form>
+          </div>
           <button class="text-button" type="button" data-show-recovery><span class="en">Forgot your password?</span><span class="bn" lang="bn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
-        </section>
-
-        <section class="account-panel" aria-labelledby="signup-title">
-          <h3 class="heading" id="signup-title"><span class="en">Create an account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></h3>
-          <form id="signup-form">
-            <label for="signup-name"><span class="en">Your name</span><span class="bn" lang="bn">আপনার নাম</span></label>
-            <input id="signup-name" name="full_name" autocomplete="name" minlength="1" maxlength="100" required>
-            <label for="signup-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
-            <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-            <label for="signup-password"><span class="en">Password (at least 8 characters)</span><span class="bn" lang="bn">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></label>
-            <div class="password-control">
-              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-              <button class="password-toggle" type="button" data-password-toggle aria-controls="signup-password" aria-pressed="false"><span data-show-label><span class="en">Show password</span><span class="bn" lang="bn">পাসওয়ার্ড দেখান</span></span><span data-hide-label hidden><span class="en">Hide password</span><span class="bn" lang="bn">পাসওয়ার্ড লুকান</span></span></button>
-            </div>
-            <button class="button button-primary" type="submit"><span class="en">Create account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></button>
-            <p class="form-status" id="signup-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          </form>
-        </section>
-      </div>
-
-      <section class="account-panel auth-captcha-panel" id="auth-captcha-panel" hidden aria-labelledby="auth-captcha-title">
-        <h3 class="heading" id="auth-captcha-title"><span class="en">Spam protection</span><span class="bn" lang="bn">স্প্যাম প্রতিরোধ</span></h3>
-        <p><span class="en">Complete this check before signing in, creating an account, or requesting a password reset.</span><span class="bn" lang="bn">সাইন ইন, অ্যাকাউন্ট তৈরি বা পাসওয়ার্ড রিসেটের আগে যাচাইটি সম্পন্ন করুন।</span></p>
-        <div id="auth-turnstile"></div>
-        <p class="form-status" id="auth-captcha-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      </section>
-
-      <section class="account-panel recovery-panel" id="recovery-panel" hidden aria-labelledby="recovery-title">
-        <h3 class="heading" id="recovery-title"><span class="en">Reset your password</span><span class="bn" lang="bn">পাসওয়ার্ড পুনরায় সেট করুন</span></h3>
-        <form id="recovery-form">
-          <label for="recovery-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
-          <input id="recovery-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-          <button class="button button-primary" type="submit"><span class="en">Send reset link</span><span class="bn" lang="bn">রিসেট লিংক পাঠান</span></button>
-          <button class="text-button" type="button" data-hide-recovery><span class="en">Back to sign in</span><span class="bn" lang="bn">সাইন ইনে ফিরে যান</span></button>
+          <button class="text-button" type="button" data-hide-recovery hidden><span class="en">Back to sign in</span><span class="bn" lang="bn">সাইন ইনে ফিরে যান</span></button>
+          <div class="auth-captcha" id="auth-captcha-panel" hidden role="group" aria-labelledby="auth-captcha-label">
+            <p class="visually-hidden" id="auth-captcha-label"><span class="en">Complete spam protection to continue.</span><span class="bn" lang="bn">চালিয়ে যেতে স্প্যাম যাচাই সম্পন্ন করুন।</span></p>
+            <div id="auth-turnstile"></div>
+            <p class="form-status" id="auth-captcha-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <button class="button button-primary auth-submit" type="submit" id="auth-submit">
+            <span data-auth-submit="signin"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></span>
+            <span data-auth-submit="signup" hidden><span class="en">Create account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></span>
+            <span data-auth-submit="recovery" hidden><span class="en">Send reset link</span><span class="bn" lang="bn">রিসেট লিংক পাঠান</span></span>
+          </button>
+          <p class="form-status" id="signin-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p class="form-status" id="signup-status" role="status" aria-live="polite" aria-atomic="true"></p>
           <p class="form-status" id="recovery-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
-      </section>
 
-      <section class="account-panel recovery-panel" id="password-update-panel" hidden aria-labelledby="password-update-title">
-        <h3 class="heading" id="password-update-title"><span class="en">Choose a new password</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড দিন</span></h3>
+        <div class="auth-secondary-view" id="password-update-panel" hidden>
         <form id="password-update-form">
           <label for="new-password"><span class="en">New password (at least 8 characters)</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></label>
           <div class="password-control">
@@ -140,6 +117,7 @@
           <button class="button button-primary" type="submit"><span class="en">Update password</span><span class="bn" lang="bn">পাসওয়ার্ড আপডেট করুন</span></button>
           <p class="form-status" id="password-update-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </form>
+        </div>
       </section>
     </div>
   </section>

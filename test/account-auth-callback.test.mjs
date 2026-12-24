@@ -27,6 +27,7 @@ test("sign-in errors explain credentials, email confirmation, CAPTCHA, timeout, 
   assert.equal(classifySignInError({ status: 400, code: "invalid_credentials" }), "invalid_credentials");
   assert.equal(classifySignInError({ status: 400, code: "email_not_confirmed" }), "unconfirmed");
   assert.equal(classifySignInError({ status: 400, message: "auth_request_failed", code: "captcha_verification_failed" }), "captcha");
+  assert.equal(classifySignInError({ status: 400, code: "invalid_grant captcha verification failed" }), "captcha");
   assert.equal(classifySignInError({ status: 429 }), "rate_limited");
   assert.equal(classifySignInError({ name: "TimeoutError" }), "timeout");
   assert.equal(classifySignInError({ name: "TypeError" }), "network");

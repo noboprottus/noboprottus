@@ -261,7 +261,9 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     if (!response.ok) {
       const error = new Error("auth_request_failed");
       error.status = response.status;
-      const code = [data.error_code, data.code, data.error, data.message].find((value) => typeof value === "string");
+      const code = [data.error_code, data.code, data.error, data.message]
+        .filter((value) => typeof value === "string")
+        .join(" ");
       if (code) error.code = code.toLowerCase();
       throw error;
     }

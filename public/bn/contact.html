@@ -33,9 +33,6 @@
         <img src="../noboprottus-mark.svg" alt="" aria-hidden="true">
         <span class="wordmark">Noboprottus</span>
       </a>
-      <button class="menu-toggle" type="button" data-menu-toggle aria-controls="site-nav-menu" aria-expanded="false">
-        <span class="en">Menu</span><span class="bn" lang="bn">মেনু</span>
-      </button>
     </div>
     <div class="header-tools">
       <nav class="header-auth" aria-label="Account">
@@ -53,9 +50,14 @@
     <div class="wrap site-nav-inner">
       <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
       <a href="about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-      <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-      <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-      <a href="contact.html" aria-current="page"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-controls="site-nav-more" aria-expanded="false">
+        <span class="visually-hidden en">More pages</span><span class="visually-hidden bn" lang="bn">আরও পৃষ্ঠা</span><span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <div class="site-nav-more" id="site-nav-more">
+        <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
+        <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
+        <a href="contact.html" aria-current="page"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+      </div>
     </div>
   </nav>
 </header>

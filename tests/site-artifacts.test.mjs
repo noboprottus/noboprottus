@@ -136,8 +136,12 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(home, /href="account\.html\?mode=signin#account-access"/u);
   assert.match(about, /href="contact\.html#contact-form-section"/u);
   assert.match(home, /data-menu-toggle/u);
+  assert.match(home, /aria-controls="site-nav-more"/u);
+  assert.match(home, /class="site-nav-more" id="site-nav-more"/u);
   assert.match(home, /data-language-link="bn"/u);
   assert.match(headerCss, /max-width: 640px/u);
+  assert.match(headerCss, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) 44px/u);
+  assert.match(headerCss, /\.top\[data-menu-ready="true"\] \.site-nav-more \{ display: none; \}/u);
   assert.match(headerCss, /\.header-auth \.header-auth-link\[hidden\] \{ display: none; \}/u);
   assert.match(contact, /href="#contact-form-section"/u);
   assert.match(contact, /id="contact-details-title"/u);

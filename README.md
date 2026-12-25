@@ -104,3 +104,7 @@ The latest local verification passed all 81 tests, the bilingual build with the 
 ## Contact details and profile access follow-up (2026-12-26)
 
 The Contact page now has three labeled cards between the intro and message form for the public email, phone number, and address. They show explicit placeholders until the public values are provided. The FAQ section is omitted as requested. The shared header now shows My profile for a stored signed-in session, and keeps Join us / Sign in for guests; sign-out updates the header immediately. The bilingual build and all 81 tests pass. Commit `ac330b2` is live in Cloudflare Pages deployment `847acbb3-e4fd-4d66-9ffd-08615da2bd0e`. Live checks confirmed the Contact cards on both language routes and the 390px guest/signed-in header states. See [TASK_TRACKER.md](TASK_TRACKER.md) for details.
+
+## Compact mobile navigation refinement (2026-12-26)
+
+At phone widths, the site navigation now keeps Home and About visible with a small hamburger control. Departments, Events & Gallery, and Contact expand below it when opened. The control has an accessible “More pages” label and updates `aria-expanded`; desktop navigation remains a single row. The bilingual build and all 81 tests pass, and local Chrome checks verified open/close behavior at 390px. Production deployment is pending.

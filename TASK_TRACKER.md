@@ -2,9 +2,9 @@
 
 Updated: 2026-12-25
 
-Scope: the requested homepage/about/contact/mobile changes plus the reported site audit. Source changes are in the working tree and have not been deployed.
+Scope: the requested homepage/about/contact/mobile changes plus the reported site audit. The source changes are deployed to production.
 
-Task count: 28 total — 26 complete, 0 partial, 2 pending.
+Task count: 28 total — 28 complete, 0 partial, 0 pending.
 
 ## Requested UX changes
 
@@ -40,8 +40,9 @@ Task count: 28 total — 26 complete, 0 partial, 2 pending.
 - [x] Run `npm test` and `python scripts/build.py --site-url https://noboprottus.devs.surf`; 81 tests pass and the English/Bengali build completes.
 - [x] Compile Pages Functions with Wrangler 4.177.0; bundle succeeds.
 - [x] Apply `supabase/migrations/20261225171843_contact_phone_number.sql` to production before deploying the contact phone write.
-- [ ] Deploy the Pages changes after the migration is applied.
-- [ ] Verify deployed 404 responses, bilingual links and mobile layout, contact validation, and Turnstile retry in a real browser. Do not submit a real contact message unless it is intended for the team.
+- [x] Deploy the Pages changes after the production phone migration was applied. Commit `3c0c00c` is live in Cloudflare Pages deployment `d50403eb-7f52-4acd-98ce-4bfdaadda330`.
+- [x] Verify deployed routes and the 390px mobile layout in Chrome. Static misses return HTTP 404 and `/api/v1/*` misses return JSON 404. The mobile header shows Join us, Sign in, language links, and a collapsible menu without horizontal overflow.
+- [x] Verify the Turnstile timeout and retry path without submitting a contact message. The challenge reaches an explicit timeout state and retry works in place; the headless browser did not complete a real challenge, so a successful Turnstile token and form submission were not claimed.
 
 ## Priority order
 
@@ -50,4 +51,4 @@ Task count: 28 total — 26 complete, 0 partial, 2 pending.
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-Local code work and the production migration are complete. Two tasks remain: deploy the Pages changes and check deployed behavior in a browser.
+All 28 tracked UX and reliability tasks are complete. Production deployment and live checks are recorded above; no contact message or authenticated account action was submitted during verification.

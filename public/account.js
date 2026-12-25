@@ -197,48 +197,67 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   }
 
   function captchaBody(body) {
-    if (!config?.turnstileSiteKey) return body;
+    if (!config?.turnstileSiteKey) throw new Error("captcha_unavailable");
     if (!authCaptchaToken) throw new Error("captcha_required");
     const requestBody = {
       ...(body || {}),
       gotrue_meta_security: { captcha_token: authCaptchaToken }
     };
     authCaptchaToken = "";
+    updateAuthSubmit();
     if (window.turnstile && authCaptchaWidgetId !== null) window.turnstile.reset(authCaptchaWidgetId);
     return requestBody;
   }
 
+  function updateAuthSubmit() {
+    const button = $("#auth-submit");
+    if (!button) return;
+    button.disabled = button.getAttribute("aria-busy") === "true" || !config?.turnstileSiteKey || !authCaptchaToken;
+  }
+
   function prepareAuthCaptcha(siteKey) {
     const panel = $("#auth-captcha-panel");
+    panel.hidden = false;
+    authCaptchaToken = "";
     if (typeof siteKey !== "string" || !siteKey.trim()) {
-      panel.hidden = true;
+      showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      updateAuthSubmit();
       return;
     }
-    panel.hidden = false;
     showStatus($("#auth-captcha-status"), message("authCaptchaLoading"));
     const render = () => {
       if (!window.turnstile || authCaptchaWidgetId !== null) return;
-      authCaptchaWidgetId = window.turnstile.render("#auth-turnstile", {
-        sitekey: siteKey.trim(),
-        language: language(),
-        callback(token) {
-          authCaptchaToken = token;
-          showStatus($("#auth-captcha-status"), message("authCaptchaReady"));
-        },
-        "expired-callback"() {
-          authCaptchaToken = "";
-          showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
-        },
-        "error-callback"() {
-          authCaptchaToken = "";
-          showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
-        },
-        "timeout-callback"() {
-          authCaptchaToken = "";
-          showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
-        }
-      });
       showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+      try {
+        authCaptchaWidgetId = window.turnstile.render("#auth-turnstile", {
+          sitekey: siteKey.trim(),
+          language: language(),
+          callback(token) {
+            authCaptchaToken = token;
+            showStatus($("#auth-captcha-status"), message("authCaptchaReady"));
+            updateAuthSubmit();
+          },
+          "expired-callback"() {
+            authCaptchaToken = "";
+            showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+            updateAuthSubmit();
+          },
+          "error-callback"() {
+            authCaptchaToken = "";
+            showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+            updateAuthSubmit();
+          },
+          "timeout-callback"() {
+            authCaptchaToken = "";
+            showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+            updateAuthSubmit();
+          }
+        });
+      } catch {
+        authCaptchaWidgetId = null;
+        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      }
+      updateAuthSubmit();
     };
     if (window.turnstile) {
       render();
@@ -252,11 +271,17 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       script.async = true;
       script.defer = true;
       script.addEventListener("load", render, { once: true });
-      script.addEventListener("error", () => showStatus($("#auth-captcha-status"), message("authCaptchaFailed")), { once: true });
+      script.addEventListener("error", () => {
+        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        updateAuthSubmit();
+      }, { once: true });
       document.head.append(script);
     } else {
       script.addEventListener("load", render, { once: true });
-      script.addEventListener("error", () => showStatus($("#auth-captcha-status"), message("authCaptchaFailed")), { once: true });
+      script.addEventListener("error", () => {
+        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        updateAuthSubmit();
+      }, { once: true });
     }
   }
 
@@ -345,7 +370,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     $("#auth-email").autocomplete = mode === "signin" ? "username" : "email";
     $("[data-show-recovery]").hidden = mode !== "signin";
     $("[data-hide-recovery]").hidden = !isRecovery;
-    $("#auth-captcha-panel").hidden = isUpdate || !config?.turnstileSiteKey;
+    $("#auth-captcha-panel").hidden = isUpdate;
 
     $$('[data-auth-title]').forEach((title) => { title.hidden = title.dataset.authTitle !== mode; });
     $$('[data-auth-submit]').forEach((label) => { label.hidden = label.dataset.authSubmit !== mode; });
@@ -355,6 +380,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     });
 
     ["signin-status", "signup-status", "recovery-status"].forEach((id) => showStatus($("#" + id), ""));
+    updateAuthSubmit();
     const password = $("#auth-password");
     password.type = "password";
     const toggle = $("[data-password-toggle][aria-controls='auth-password']");
@@ -368,6 +394,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       button.disabled = busy;
       button.setAttribute("aria-busy", String(busy));
     });
+    if (form.id === "auth-form") updateAuthSubmit();
   }
 
   function localizedField(form, name) {
@@ -697,6 +724,8 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       const result = await response.json().catch(() => ({}));
       if (!response.ok || typeof result.supabaseUrl !== "string" || typeof result.publishableKey !== "string" || !result.supabaseUrl || !result.publishableKey) {
         showStatus(configStatus, message("configMissing"));
+        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        updateAuthSubmit();
         return;
       }
       const url = new URL(result.supabaseUrl);
@@ -731,6 +760,8 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       }
     } catch {
       showStatus(configStatus, message("configFailed"));
+      showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      updateAuthSubmit();
     }
   }
 

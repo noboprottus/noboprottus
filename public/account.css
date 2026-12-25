@@ -24,6 +24,7 @@
 .account-panel textarea, .content-form textarea { min-height: 120px; resize: vertical; }
 .account-panel .button, .content-form .button { justify-self: start; margin-top: var(--space-2); cursor: pointer; }
 .account-panel .button:disabled, .content-form .button:disabled { opacity: .65; cursor: wait; }
+.account-panel .auth-submit:disabled { cursor: not-allowed; }
 .form-status, .account-message { min-height: 1.7em; margin: var(--space-2) 0 0; font-weight: 600; }
 .form-status:empty { display: none; }
 .account-message { padding: var(--space-2); border-left: 4px solid var(--orange); background: rgba(242, 140, 30, .12); }

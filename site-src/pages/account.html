@@ -53,12 +53,12 @@
           </div>
           <button class="text-button" type="button" data-show-recovery><span class="en">Forgot your password?</span><span class="bn" lang="bn">পাসওয়ার্ড ভুলে গেছেন?</span></button>
           <button class="text-button" type="button" data-hide-recovery hidden><span class="en">Back to sign in</span><span class="bn" lang="bn">সাইন ইনে ফিরে যান</span></button>
-          <div class="auth-captcha" id="auth-captcha-panel" hidden role="group" aria-labelledby="auth-captcha-label">
+          <div class="auth-captcha" id="auth-captcha-panel" role="group" aria-labelledby="auth-captcha-label">
             <p class="visually-hidden" id="auth-captcha-label"><span class="en">Complete spam protection to continue.</span><span class="bn" lang="bn">চালিয়ে যেতে স্প্যাম যাচাই সম্পন্ন করুন।</span></p>
             <div id="auth-turnstile"></div>
-            <p class="form-status" id="auth-captcha-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p class="form-status" id="auth-captcha-status" role="status" aria-live="polite" aria-atomic="true"><span class="en">Loading spam protection…</span><span class="bn" lang="bn">স্প্যাম প্রতিরোধ ব্যবস্থা লোড হচ্ছে…</span></p>
           </div>
-          <button class="button button-primary auth-submit" type="submit" id="auth-submit">
+          <button class="button button-primary auth-submit" type="submit" id="auth-submit" disabled>
             <span data-auth-submit="signin"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></span>
             <span data-auth-submit="signup" hidden><span class="en">Create account</span><span class="bn" lang="bn">অ্যাকাউন্ট তৈরি করুন</span></span>
             <span data-auth-submit="recovery" hidden><span class="en">Send reset link</span><span class="bn" lang="bn">রিসেট লিংক পাঠান</span></span>

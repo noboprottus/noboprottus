@@ -8,10 +8,10 @@
   width: 100%;
   min-height: 52px;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--indigo);
+  border: 1px solid var(--ink);
   border-radius: 0;
-  background: #fffdf8;
-  color: var(--indigo);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
 }
 .contact-field textarea { min-height: 160px; resize: vertical; }

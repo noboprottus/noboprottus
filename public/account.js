@@ -365,7 +365,11 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     $("#auth-password-field").hidden = isRecovery || isUpdate;
     $("#auth-name").required = isSignup;
     $("#auth-password").required = passwordRequired;
-    $("#auth-password").minLength = isSignup ? 8 : -1;
+    if (isSignup) {
+      $("#auth-password").minLength = 8;
+    } else {
+      $("#auth-password").removeAttribute("minlength");
+    }
     $("#auth-password").autocomplete = isSignup ? "new-password" : "current-password";
     $("#auth-email").autocomplete = mode === "signin" ? "username" : "email";
     $("[data-show-recovery]").hidden = mode !== "signin";

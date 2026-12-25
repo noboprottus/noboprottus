@@ -90,11 +90,14 @@ test("robots and sitemap expose public clean URLs and leave private profiles out
 
 test("account access uses one card and keeps password visibility controls", async () => {
   const account = await readFile(path.join(publicRoot, "account.html"), "utf8");
+  const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
   assert.match(account, /<section class="account-panel auth-card" id="auth-panels"/u);
   assert.match(account, /data-auth-mode-button="signin"/u);
   assert.match(account, /data-auth-mode-button="signup"/u);
   assert.match(account, /id="auth-captcha-panel"/u);
   assert.doesNotMatch(account, /Your place to take part\./u);
+  assert.match(accountScript, /if \(isSignup\) \{\s*\$\("#auth-password"\)\.minLength = 8;\s*\} else \{\s*\$\("#auth-password"\)\.removeAttribute\("minlength"\);/u);
+  assert.doesNotMatch(accountScript, /\.minLength\s*=\s*[^;\n]*-1/u);
   for (const id of ["auth-password", "new-password"]) {
     assert.match(account, new RegExp(`<input id="${id}"[^>]*type="password"`, "u"));
     assert.match(account, new RegExp(`<button[^>]*data-password-toggle[^>]*aria-controls="${id}"[^>]*aria-pressed="false"`, "u"));

@@ -107,4 +107,4 @@ The Contact page now has three labeled cards between the intro and message form 
 
 ## Compact mobile navigation refinement (2026-12-26)
 
-At phone widths, the site navigation now keeps Home and About visible with a small hamburger control. Departments, Events & Gallery, and Contact expand below it when opened. The control has an accessible “More pages” label and updates `aria-expanded`; desktop navigation remains a single row. The bilingual build and all 81 tests pass, and local Chrome checks verified open/close behavior at 390px. Production deployment is pending.
+At phone widths, the site navigation now keeps Home and About visible with a small hamburger control. Departments, Events & Gallery, and Contact expand below it when opened. The control has an accessible “More pages” label and updates `aria-expanded`; desktop navigation remains a single row. The bilingual build and all 81 tests pass. Live Chrome checks at 390px verified the collapsed and expanded states with no horizontal overflow. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.

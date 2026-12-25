@@ -2,9 +2,9 @@
 
 Updated: 2026-12-26
 
-Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. The earlier follow-up is deployed; the latest mobile navigation refinement is prepared locally.
+Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. All changes are deployed to production.
 
-Task count: 33 total — 31 complete, 0 partial, 2 pending.
+Task count: 33 total — 33 complete, 0 partial, 0 pending.
 
 ## Requested UX changes
 
@@ -50,8 +50,8 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 - [x] Verify the Turnstile timeout and retry path without submitting a contact message. The challenge reaches an explicit timeout state and retry works in place; the headless browser did not complete a real challenge, so a successful Turnstile token and form submission were not claimed.
 - [x] Deploy the Contact details and profile navigation follow-up. Commit `ac330b2` is live in Cloudflare Pages deployment `847acbb3-e4fd-4d66-9ffd-08615da2bd0e`.
 - [x] Verify the deployed Contact cards and header states. `/contact` and `/bn/contact` return 200; at 390px there is no horizontal overflow, the three cards are present, and the header switches between guest actions and My profile for a local demo session.
-- [ ] Deploy the compact mobile navigation refinement.
-- [ ] Verify the deployed Home/About plus icon row and expanded page links at phone width.
+- [x] Deploy the compact mobile navigation refinement. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.
+- [x] Verify the deployed Home/About plus icon row and expanded page links at phone width. At 390px the collapsed header has no horizontal overflow; the icon opens Departments, Events & Gallery, and Contact and updates `aria-expanded`.
 
 ## Priority order
 
@@ -60,4 +60,4 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-The original 30 UX and reliability tasks are complete. Two release checks remain for the mobile navigation refinement: deployment and live browser verification. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message or production authenticated account action was submitted during verification.
+All 33 tracked UX and reliability tasks are complete. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message or production authenticated account action was submitted during verification.

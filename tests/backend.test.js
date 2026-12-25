@@ -55,6 +55,7 @@ function contactRequest(overrides = {}) {
     body: JSON.stringify({
       name: "Amina",
       email: "amina@example.org",
+      phone: null,
       subject: "Question",
       message: "Please share the confirmed details.",
       locale: "en",
@@ -197,6 +198,7 @@ test("contact verifies Turnstile before inserting and returns no submitted data"
     assert.deepEqual(JSON.parse(init.body), {
       name: "Amina",
       email: "amina@example.org",
+      phone: null,
       subject: "Question",
       message: "Please share the confirmed details.",
       locale: "en",
@@ -252,6 +254,7 @@ test("contact accepts the documented upper bounds without truncating fields", as
   const input = {
     name: "N".repeat(100),
     email: longEmail,
+    phone: "+1 (555) 123-4567",
     subject: "S".repeat(150),
     message: "M".repeat(2000),
     locale: "bn",
@@ -260,6 +263,7 @@ test("contact accepts the documented upper bounds without truncating fields", as
   assert.equal(response.status, 201);
   assert.equal(inserted.name.length, 100);
   assert.equal(inserted.email.length, 254);
+  assert.equal(inserted.phone, "+1 (555) 123-4567");
   assert.equal(inserted.subject.length, 150);
   assert.equal(inserted.message.length, 2000);
   assert.equal(inserted.locale, "bn");
@@ -276,6 +280,9 @@ test("contact rejects all documented field-boundary failures", async (suite) => 
     ["long name", { name: "N".repeat(101) }],
     ["invalid email", { email: "not-an-email" }],
     ["long email", { email: `a@${"b".repeat(251)}.c` }],
+    ["short phone", { phone: "1234" }],
+    ["invalid phone", { phone: "555-CALL-ME" }],
+    ["long phone", { phone: "1".repeat(41) }],
     ["empty subject", { subject: " " }],
     ["long subject", { subject: "S".repeat(151) }],
     ["empty message", { message: " " }],

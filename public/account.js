@@ -48,6 +48,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       noContactMessages: "No contact messages have arrived.",
       contactInboxFailed: "Contact messages could not be loaded.",
       contactFrom: "From",
+      contactPhone: "Phone",
       contactReceived: "Received",
       contactReply: "Reply by email",
       contactEnglish: "English",
@@ -81,7 +82,8 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       authCaptchaLoading: "Loading spam protection…",
       authCaptchaPrompt: "Complete the spam protection check to continue.",
       authCaptchaReady: "Spam protection check complete.",
-      authCaptchaFailed: "Spam protection could not be loaded. Refresh the page and try again."
+      authCaptchaFailed: "Spam protection could not be loaded. Retry the challenge.",
+      authCaptchaTimedOut: "The spam check timed out. Retry the challenge."
     },
     bn: {
       configLoading: "অ্যাকাউন্ট সেবার সঙ্গে সংযোগ হচ্ছে…",
@@ -123,6 +125,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       noContactMessages: "এখনো কোনো যোগাযোগের বার্তা আসেনি।",
       contactInboxFailed: "যোগাযোগের বার্তা লোড করা যায়নি।",
       contactFrom: "প্রেরক",
+      contactPhone: "ফোন",
       contactReceived: "পেয়েছেন",
       contactReply: "ইমেইলে উত্তর দিন",
       contactEnglish: "ইংরেজি",
@@ -156,7 +159,8 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       authCaptchaLoading: "স্প্যাম প্রতিরোধ ব্যবস্থা লোড হচ্ছে…",
       authCaptchaPrompt: "চালিয়ে যেতে স্প্যাম প্রতিরোধ যাচাই সম্পন্ন করুন।",
       authCaptchaReady: "স্প্যাম প্রতিরোধ যাচাই সম্পন্ন হয়েছে।",
-      authCaptchaFailed: "স্প্যাম প্রতিরোধ ব্যবস্থা লোড করা যায়নি। পৃষ্ঠা রিফ্রেশ করে আবার চেষ্টা করুন।"
+      authCaptchaFailed: "স্প্যাম প্রতিরোধ ব্যবস্থা লোড করা যায়নি। আবার চেষ্টা করুন।",
+      authCaptchaTimedOut: "স্প্যাম যাচাইয়ের সময় শেষ হয়েছে। আবার চেষ্টা করুন।"
     }
   };
   const message = (key) => copy[language()][key] || copy.en[key] || key;
@@ -166,6 +170,8 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   let profile = null;
   let authCaptchaToken = "";
   let authCaptchaWidgetId = null;
+  let authCaptchaLoadTimer = null;
+  let authCaptchaAttempt = 0;
   let authMode = "signin";
 
   function loadSession() {
@@ -215,47 +221,69 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     button.disabled = button.getAttribute("aria-busy") === "true" || !config?.turnstileSiteKey || !authCaptchaToken;
   }
 
-  function prepareAuthCaptcha(siteKey) {
+  function prepareAuthCaptcha(siteKey, retry = false) {
     const panel = $("#auth-captcha-panel");
+    const retryButton = $("#auth-captcha-retry");
     panel.hidden = false;
+    authCaptchaAttempt += 1;
+    const attempt = authCaptchaAttempt;
+    clearTimeout(authCaptchaLoadTimer);
     authCaptchaToken = "";
+    updateAuthSubmit();
     if (typeof siteKey !== "string" || !siteKey.trim()) {
       showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      retryButton.hidden = true;
       updateAuthSubmit();
       return;
     }
     showStatus($("#auth-captcha-status"), message("authCaptchaLoading"));
+    retryButton.hidden = true;
+    if (retry && window.turnstile && authCaptchaWidgetId !== null) {
+      try { window.turnstile.remove(authCaptchaWidgetId); } catch {}
+      authCaptchaWidgetId = null;
+      $("#auth-turnstile").replaceChildren();
+    }
     const render = () => {
-      if (!window.turnstile || authCaptchaWidgetId !== null) return;
+      if (attempt !== authCaptchaAttempt || !window.turnstile || authCaptchaWidgetId !== null) return;
       showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
       try {
         authCaptchaWidgetId = window.turnstile.render("#auth-turnstile", {
           sitekey: siteKey.trim(),
-          language: language(),
+          size: "flexible",
+          language: language() === "bn" ? "auto" : "en",
           callback(token) {
+            if (attempt !== authCaptchaAttempt) return;
             authCaptchaToken = token;
+            retryButton.hidden = true;
             showStatus($("#auth-captcha-status"), message("authCaptchaReady"));
             updateAuthSubmit();
           },
           "expired-callback"() {
+            if (attempt !== authCaptchaAttempt) return;
             authCaptchaToken = "";
             showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
             updateAuthSubmit();
           },
           "error-callback"() {
+            if (attempt !== authCaptchaAttempt) return;
             authCaptchaToken = "";
             showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+            retryButton.hidden = false;
             updateAuthSubmit();
           },
           "timeout-callback"() {
+            if (attempt !== authCaptchaAttempt) return;
             authCaptchaToken = "";
-            showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
+            showStatus($("#auth-captcha-status"), message("authCaptchaTimedOut"));
+            retryButton.hidden = false;
             updateAuthSubmit();
           }
         });
+        clearTimeout(authCaptchaLoadTimer);
       } catch {
         authCaptchaWidgetId = null;
         showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        retryButton.hidden = false;
       }
       updateAuthSubmit();
     };
@@ -263,26 +291,42 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       render();
       return;
     }
+    if (retry) document.getElementById("turnstile-api")?.remove();
     let script = document.getElementById("turnstile-api");
     if (!script) {
       script = document.createElement("script");
       script.id = "turnstile-api";
-      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&hl=${language()}`;
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
       script.defer = true;
-      script.addEventListener("load", render, { once: true });
+      script.addEventListener("load", () => {
+        if (attempt !== authCaptchaAttempt) return;
+        clearTimeout(authCaptchaLoadTimer);
+        if (window.turnstile) render();
+        else {
+          showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+          retryButton.hidden = false;
+          updateAuthSubmit();
+        }
+      }, { once: true });
       script.addEventListener("error", () => {
+        if (attempt !== authCaptchaAttempt) return;
+        clearTimeout(authCaptchaLoadTimer);
         showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        retryButton.hidden = false;
         updateAuthSubmit();
       }, { once: true });
       document.head.append(script);
     } else {
-      script.addEventListener("load", render, { once: true });
-      script.addEventListener("error", () => {
-        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
-        updateAuthSubmit();
-      }, { once: true });
+      showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      retryButton.hidden = false;
     }
+    authCaptchaLoadTimer = setTimeout(() => {
+      if (attempt !== authCaptchaAttempt) return;
+      showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+      retryButton.hidden = false;
+      updateAuthSubmit();
+    }, 15000);
   }
 
   async function authRequest(path, body, method = "POST", token = "", requireCaptcha = false) {
@@ -352,6 +396,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
 
   function setAuthMode(mode) {
     if (!["signin", "signup", "recovery", "update"].includes(mode)) return;
+    const previousMode = authMode;
     authMode = mode;
     const isUpdate = mode === "update";
     const isRecovery = mode === "recovery";
@@ -386,6 +431,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     ["signin-status", "signup-status", "recovery-status"].forEach((id) => showStatus($("#" + id), ""));
     updateAuthSubmit();
     const password = $("#auth-password");
+    if (isRecovery || (previousMode === "recovery" && mode === "signin")) password.value = "";
     password.type = "password";
     const toggle = $("[data-password-toggle][aria-controls='auth-password']");
     toggle.setAttribute("aria-pressed", "false");
@@ -481,6 +527,12 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
         showStatus($("#account-status"), message("memberLoadFailed"));
       }
       if (profile.role === "admin_executive" || profile.role === "department_head") {
+        try {
+          await loadStaffMarkup();
+        } catch {
+          showStatus($("#account-status"), message("adminLoadFailed"));
+          return;
+        }
         $("#staff-workspace").hidden = false;
         await loadStaffWorkspace(profile.role);
       }
@@ -497,6 +549,18 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
         $("#application-status-copy").textContent = statusCopy(state);
       }
     }
+  }
+
+  async function loadStaffMarkup() {
+    const workspace = $("#staff-workspace");
+    if (workspace.dataset.staffLoaded === "true") return;
+    const { default: markup } = await import(new URL("account-staff-template.js", import.meta.url));
+    if (!markup.includes('id="staff-title"') || !markup.includes('id="content-management"')) {
+      throw new Error("staff_workspace_invalid");
+    }
+    workspace.innerHTML = markup;
+    workspace.setAttribute("aria-labelledby", "staff-title");
+    workspace.dataset.staffLoaded = "true";
   }
 
   function renderApplications(items) {
@@ -602,6 +666,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       const card = element("article", "data-card contact-message-card");
       card.append(element("h5", "", item.subject || ""));
       card.append(element("p", "data-meta", `${message("contactFrom")}: ${item.name || ""} · ${item.email || ""}`));
+      if (typeof item.phone === "string" && item.phone) card.append(element("p", "data-meta", `${message("contactPhone")}: ${item.phone}`));
       if (item.created_at) card.append(element("p", "data-meta", `${message("contactReceived")}: ${dateText(item.created_at)}`));
       card.append(element("p", "contact-message-body", item.message || ""));
       if (item.locale === "en" || item.locale === "bn") {
@@ -724,7 +789,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     configStatus.hidden = false;
     showStatus(configStatus, message("configLoading"));
     try {
-      const response = await fetch("/api/v1/config", { headers: { accept: "application/json" }, cache: "no-store" });
+      const response = await fetch("/api/v1/config", { headers: { accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10000) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || typeof result.supabaseUrl !== "string" || typeof result.publishableKey !== "string" || !result.supabaseUrl || !result.publishableKey) {
         showStatus(configStatus, message("configMissing"));
@@ -855,6 +920,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   $$("#auth-mode-switch [data-auth-mode-button]").forEach((button) => {
     button.addEventListener("click", () => setAuthMode(button.dataset.authModeButton));
   });
+  $("#auth-captcha-retry").addEventListener("click", () => prepareAuthCaptcha(config?.turnstileSiteKey, true));
   $("[data-show-recovery]").addEventListener("click", () => {
     setAuthMode("recovery");
     $("#auth-email").focus();
@@ -889,6 +955,9 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     }
     clearSession();
     $("#account-dashboard").hidden = true;
+    $("#staff-workspace").replaceChildren();
+    delete $("#staff-workspace").dataset.staffLoaded;
+    $("#staff-workspace").hidden = true;
     $("#auth-panels").hidden = false;
     setAuthMode("signin");
     $("#auth-password").value = "";
@@ -896,10 +965,18 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     $("#auth-email").focus();
   });
 
-  $("#announcement-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "announcement"); });
-  $("#event-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "event"); });
-  $("#gallery-create-form").addEventListener("submit", (event) => { event.preventDefault(); void createContent(event.currentTarget, "gallery"); });
+  document.addEventListener("submit", (event) => {
+    const contentType = {
+      "announcement-create-form": "announcement",
+      "event-create-form": "event",
+      "gallery-create-form": "gallery",
+    }[event.target?.id];
+    if (!contentType) return;
+    event.preventDefault();
+    void createContent(event.target, contentType);
+  });
 
-  setAuthMode("signin");
+  const requestedMode = new URLSearchParams(location.search).get("mode");
+  setAuthMode(requestedMode === "signup" ? "signup" : "signin");
   void init();
 })();

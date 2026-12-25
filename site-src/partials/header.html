@@ -1,25 +1,32 @@
-<header class="top">
-    <div class="wrap nav">
+<header class="top" data-site-header>
+  <div class="wrap nav">
+    <div class="header-main">
       <a class="brand" href="{{HOME_HREF}}">
         <img src="noboprottus-mark.svg" alt="" aria-hidden="true">
         <span class="wordmark">Noboprottus</span>
       </a>
-      <div class="header-tools">
-        <div class="language" role="group" aria-label="Choose language">
-          <button type="button" data-language="en" aria-pressed="true">EN</button>
-          <button type="button" data-language="bn" lang="bn" aria-pressed="false">বাংলা</button>
-        </div>
-      </div>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-controls="site-nav-menu" aria-expanded="false">
+        <span class="en">Menu</span><span class="bn" lang="bn">মেনু</span>
+      </button>
     </div>
-    <nav class="site-nav" aria-label="Site pages">
-      <div class="wrap site-nav-inner">
-        <a href="{{HOME_HREF}}"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="{{ABOUT_HREF}}"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="{{DEPARTMENTS_HREF}}"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="{{EVENTS_HREF}}"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="{{CONTACT_HREF}}"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
-        <a href="{{ACCOUNT_HREF}}"><span class="en">Join / Sign in</span><span class="bn" lang="bn">যোগ দিন / প্রবেশ</span></a>
-        <a href="{{PROFILE_HREF}}"><span class="en">My profile</span><span class="bn" lang="bn">আমার প্রোফাইল</span></a>
-      </div>
-    </nav>
-  </header>
+    <div class="header-tools">
+      <nav class="header-auth" aria-label="Account">
+        <a class="header-auth-link header-join-link" href="{{ACCOUNT_HREF}}?mode=signup#account-access"><span class="en">Join us</span><span class="bn" lang="bn">আমাদের সঙ্গে যোগ দিন</span></a>
+        <a class="header-auth-link" href="{{ACCOUNT_HREF}}?mode=signin#account-access"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></a>
+      </nav>
+      <nav class="language" aria-label="Choose language">
+        <a href="{{EN_HREF}}" lang="en" hreflang="en" data-language-link="en" aria-label="English">EN</a>
+        <a href="{{BN_HREF}}" lang="bn" hreflang="bn" data-language-link="bn" aria-label="বাংলা">বাংলা</a>
+      </nav>
+    </div>
+  </div>
+  <nav class="site-nav" id="site-nav-menu" aria-label="Site pages">
+    <div class="wrap site-nav-inner">
+      <a href="{{HOME_HREF}}"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
+      <a href="{{ABOUT_HREF}}"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
+      <a href="{{DEPARTMENTS_HREF}}"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
+      <a href="{{EVENTS_HREF}}"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
+      <a href="{{CONTACT_HREF}}"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+    </div>
+  </nav>
+</header>

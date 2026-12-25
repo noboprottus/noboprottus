@@ -5,6 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 const baseMigrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
 const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
+const contactPhoneMigrationUrl = new URL("../supabase/migrations/20261225171843_contact_phone_number.sql", import.meta.url);
 const membershipMigrationUrl = new URL("../supabase/migrations/20261223195318_membership_auth.sql", import.meta.url);
 const timezonePrivilegeMigrationUrl = new URL("../supabase/migrations/20261224152243_grant_timezone_validator_service_role.sql", import.meta.url);
 const combinedPoliciesMigrationUrl = new URL("../supabase/migrations/20261223195505_combine_authenticated_content_policies.sql", import.meta.url);
@@ -14,6 +15,7 @@ const pgCronStatement = "create extension if not exists pg_cron with schema pg_c
 test("membership migration enforces profile, application, content, and admin access rules", async () => {
   let baseMigration = await readFile(baseMigrationUrl, "utf8");
   const rateLimitMigration = await readFile(rateLimitMigrationUrl, "utf8");
+  const contactPhoneMigration = await readFile(contactPhoneMigrationUrl, "utf8");
   const membershipMigration = await readFile(membershipMigrationUrl, "utf8");
   const timezonePrivilegeMigration = await readFile(timezonePrivilegeMigrationUrl, "utf8");
   const combinedPoliciesMigration = await readFile(combinedPoliciesMigrationUrl, "utf8");
@@ -76,6 +78,7 @@ test("membership migration enforces profile, application, content, and admin acc
 
     await db.exec(baseMigration);
     await db.exec(rateLimitMigration);
+    await db.exec(contactPhoneMigration);
     await db.exec(membershipMigration);
     await db.exec(combinedPoliciesMigration);
     await db.exec(privateTablePoliciesMigration);

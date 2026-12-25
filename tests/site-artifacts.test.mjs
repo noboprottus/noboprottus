@@ -13,6 +13,7 @@ const requiredPages = [
   "contact.html",
   "account.html",
   "profile.html",
+  "404.html",
   "bn/index.html",
   "bn/about.html",
   "bn/departments.html",
@@ -20,6 +21,7 @@ const requiredPages = [
   "bn/contact.html",
   "bn/account.html",
   "bn/profile.html",
+  "bn/404.html",
 ];
 
 async function htmlFiles(directory) {
@@ -69,8 +71,15 @@ test("static pages have no inline script/style and local links resolve", async (
       if (!value || value.startsWith("#") || /^(?:mailto:|tel:|javascript:|data:)/iu.test(value)) continue;
       const target = new URL(value, pageUrl);
       if (target.origin !== pageUrl.origin || target.pathname.startsWith("/api/")) continue;
-      const diskPath = path.join(publicRoot, decodeURIComponent(target.pathname).replace(/^\//u, ""));
-      await stat(diskPath);
+      const relativePath = decodeURIComponent(target.pathname).replace(/^\//u, "");
+      const diskPath = path.join(publicRoot, relativePath);
+      try {
+        await stat(diskPath);
+      } catch (error) {
+        if (path.extname(diskPath)) throw error;
+        const htmlPath = path.join(publicRoot, relativePath ? relativePath + ".html" : "index.html");
+        await stat(htmlPath);
+      }
     }
   }
 });
@@ -91,6 +100,7 @@ test("robots and sitemap expose public clean URLs and leave private profiles out
 test("account access uses one card and keeps password visibility controls", async () => {
   const account = await readFile(path.join(publicRoot, "account.html"), "utf8");
   const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
+  const staffTemplate = (await import("../public/account-staff-template.js")).default;
   assert.match(account, /<section class="account-panel auth-card" id="auth-panels"/u);
   assert.match(account, /data-auth-mode-button="signin"/u);
   assert.match(account, /data-auth-mode-button="signup"/u);
@@ -98,10 +108,59 @@ test("account access uses one card and keeps password visibility controls", asyn
   assert.doesNotMatch(account, /Your place to take part\./u);
   assert.match(accountScript, /if \(isSignup\) \{\s*\$\("#auth-password"\)\.minLength = 8;\s*\} else \{\s*\$\("#auth-password"\)\.removeAttribute\("minlength"\);/u);
   assert.doesNotMatch(accountScript, /\.minLength\s*=\s*[^;\n]*-1/u);
+  assert.equal([...account.matchAll(/<form\b[^>]*\bmethod="post"/giu)].length, 3);
+  assert.equal([...staffTemplate.matchAll(/<form\b[^>]*\bmethod="post"/giu)].length, 3);
+  assert.match(account, /<section class="staff-workspace" id="staff-workspace" hidden><\/section>/u);
+  assert.doesNotMatch(account, /Applications and members|Contact messages|New event|WebP storage path/u);
+  assert.match(accountScript, /import\(new URL\("account-staff-template\.js", import\.meta\.url\)\)/u);
+  assert.match(staffTemplate, /announcement-create-form/u);
+  assert.match(staffTemplate, /contact-messages-list/u);
   for (const id of ["auth-password", "new-password"]) {
     assert.match(account, new RegExp(`<input id="${id}"[^>]*type="password"`, "u"));
     assert.match(account, new RegExp(`<button[^>]*data-password-toggle[^>]*aria-controls="${id}"[^>]*aria-pressed="false"`, "u"));
   }
+});
+
+test("navigation and contact page provide compact accessible actions", async () => {
+  const home = await readFile(path.join(publicRoot, "index.html"), "utf8");
+  const about = await readFile(path.join(publicRoot, "about.html"), "utf8");
+  const contact = await readFile(path.join(publicRoot, "contact.html"), "utf8");
+  const headerCss = await readFile(path.join(publicRoot, "design-system.css"), "utf8");
+  const contactCss = await readFile(path.join(publicRoot, "contact.css"), "utf8");
+  const contactScript = await readFile(path.join(publicRoot, "contact.js"), "utf8");
+  const siteScript = await readFile(path.join(publicRoot, "site.js"), "utf8");
+
+  assert.match(home, /href="account\.html\?mode=signup#account-access"/u);
+  assert.match(home, /href="account\.html\?mode=signin#account-access"/u);
+  assert.match(about, /href="contact\.html#contact-form-section"/u);
+  assert.match(home, /data-menu-toggle/u);
+  assert.match(home, /data-language-link="bn"/u);
+  assert.match(headerCss, /max-width: 640px/u);
+  assert.match(contact, /href="#contact-form-section"/u);
+  assert.match(contact, /id="contact-phone"/u);
+  assert.match(contact, /id="contact-challenge-retry"/u);
+  assert.match(contact, /aria-describedby="contact-email-error"/u);
+  assert.doesNotMatch(contact, /Get in touch|sunrise-art|id="faq"/u);
+  assert.doesNotMatch(contactScript, /\?render=explicit&hl=/u);
+  assert.match(contactScript, /setTimeout\(\(\) => failChallenge/u);
+  assert.match(contactCss, /flex: 1 1 auto; min-width: 0; min-height: 34px/u);
+  assert.match(siteScript, /sessionStorage\.setItem\(STATE_KEY/u);
+});
+
+test("unknown routes have localized 404 pages and the account links choose the requested mode", async () => {
+  const notFound = await readFile(path.join(publicRoot, "404.html"), "utf8");
+  const banglaNotFound = await readFile(path.join(publicRoot, "bn", "404.html"), "utf8");
+  const home = await readFile(path.join(publicRoot, "index.html"), "utf8");
+  const account = await readFile(path.join(publicRoot, "account.html"), "utf8");
+  const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
+
+  assert.match(notFound, /<title[^>]*>Page not found \| Noboprottus/u);
+  assert.match(notFound, /href="\/"/u);
+  assert.match(banglaNotFound, /lang="bn" data-lang="bn"/u);
+  assert.match(banglaNotFound, /href="\/bn\/"/u);
+  assert.match(home, /account\.html\?mode=signup#account-access/u);
+  assert.match(home, /account\.html\?mode=signin#account-access/u);
+  assert.match(accountScript, /new URLSearchParams\(location\.search\)/u);
 });
 
 test("Google Search Console verification file is published at the site root", async () => {

@@ -11,12 +11,11 @@
   <link rel="stylesheet" href="account.css">
 </head>
 <body data-lang="en">
-  <div id="language-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
   <a class="skip-link" href="#main"><span class="en">Skip to content</span><span class="bn" lang="bn">মূল বিষয়বস্তুতে যান</span></a>
   {{SITE_HEADER}}
 
 <main id="main" class="account-main">
-  <section class="section account-access" id="account-access" aria-labelledby="auth-card-title">
+  <section class="section account-access" id="account-access">
     <div class="wrap">
       <section class="account-panel auth-card" id="auth-panels" aria-labelledby="auth-card-title">
         <div class="auth-mode-switch" id="auth-mode-switch" role="group" aria-labelledby="auth-mode-label">
@@ -31,7 +30,7 @@
           <span data-auth-title="update" hidden><span class="en">Choose a new password</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড দিন</span></span>
         </h1>
         <p id="config-message" class="account-message" role="status" aria-live="polite" hidden></p>
-        <form id="auth-form">
+        <form id="auth-form" method="post">
           <div id="auth-name-field" hidden>
             <label for="auth-name"><span class="en">Your name</span><span class="bn" lang="bn">আপনার নাম</span></label>
             <input id="auth-name" name="full_name" autocomplete="name" minlength="1" maxlength="100">
@@ -54,6 +53,7 @@
             <p class="visually-hidden" id="auth-captcha-label"><span class="en">Complete spam protection to continue.</span><span class="bn" lang="bn">চালিয়ে যেতে স্প্যাম যাচাই সম্পন্ন করুন।</span></p>
             <div id="auth-turnstile"></div>
             <p class="form-status" id="auth-captcha-status" role="status" aria-live="polite" aria-atomic="true"><span class="en">Loading spam protection…</span><span class="bn" lang="bn">স্প্যাম প্রতিরোধ ব্যবস্থা লোড হচ্ছে…</span></p>
+            <button class="text-button" type="button" id="auth-captcha-retry" hidden><span class="en">Retry challenge</span><span class="bn" lang="bn">আবার চেষ্টা করুন</span></button>
           </div>
           <button class="button button-primary auth-submit" type="submit" id="auth-submit" disabled>
             <span data-auth-submit="signin"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></span>
@@ -66,7 +66,7 @@
         </form>
 
         <div class="auth-secondary-view" id="password-update-panel" hidden>
-        <form id="password-update-form">
+        <form id="password-update-form" method="post">
           <label for="new-password"><span class="en">New password (at least 8 characters)</span><span class="bn" lang="bn">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</span></label>
           <div class="password-control">
             <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
@@ -94,7 +94,7 @@
       <section class="account-panel application-panel" id="application-panel" hidden aria-labelledby="application-title">
         <h3 class="heading" id="application-title"><span class="en">Apply to join</span><span class="bn" lang="bn">সদস্য হওয়ার আবেদন</span></h3>
         <p><span class="en">Tell us which department interests you and why you would like to take part. Staff will review your application.</span><span class="bn" lang="bn">কোন বিভাগে আপনার আগ্রহ এবং কেন অংশ নিতে চান তা জানান। কর্মীরা আপনার আবেদন পর্যালোচনা করবেন।</span></p>
-        <form id="application-form">
+        <form id="application-form" method="post">
           <label for="department-interest"><span class="en">Department of interest (optional)</span><span class="bn" lang="bn">আগ্রহের বিভাগ (ঐচ্ছিক)</span></label>
           <input id="department-interest" name="department_interest" maxlength="120">
           <label for="application-motivation"><span class="en">Why would you like to join?</span><span class="bn" lang="bn">কেন যোগ দিতে চান?</span></label>
@@ -123,71 +123,8 @@
         </div>
       </section>
 
-      <section class="staff-workspace" id="staff-workspace" hidden aria-labelledby="staff-title">
-        <p class="kicker"><span class="en">Staff workspace</span><span class="bn" lang="bn">কর্মীদের কর্মক্ষেত্র</span></p>
-        <h3 class="heading" id="staff-title"><span class="en">Manage member work</span><span class="bn" lang="bn">সদস্যদের কাজ পরিচালনা</span></h3>
-        <p id="staff-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <section class="staff-workspace" id="staff-workspace" hidden></section>
 
-        <section class="staff-panel" id="member-management" hidden aria-labelledby="member-management-title">
-          <h4 class="heading" id="member-management-title"><span class="en">Applications and members</span><span class="bn" lang="bn">আবেদন ও সদস্য</span></h4>
-          <div id="applications-list" class="data-list"></div>
-          <h5 class="heading"><span class="en">Current members</span><span class="bn" lang="bn">বর্তমান সদস্য</span></h5>
-          <div id="members-list" class="data-list"></div>
-        </section>
-
-        <section class="staff-panel contact-inbox" id="contact-management" hidden aria-labelledby="contact-management-title">
-          <h4 class="heading" id="contact-management-title"><span class="en">Contact messages</span><span class="bn" lang="bn">যোগাযোগের বার্তা</span></h4>
-          <p class="contact-inbox-note"><span class="en">Newest messages appear first. Stored messages are automatically removed after 90 days.</span><span class="bn" lang="bn">নতুন বার্তা আগে দেখানো হয়। সংরক্ষিত বার্তা ৯০ দিন পর স্বয়ংক্রিয়ভাবে মুছে যায়।</span></p>
-          <p id="contact-inbox-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          <div id="contact-messages-list" class="data-list"></div>
-        </section>
-
-        <section class="staff-panel" id="content-management" hidden aria-labelledby="content-management-title">
-          <h4 class="heading" id="content-management-title"><span class="en">Announcements, events, and gallery</span><span class="bn" lang="bn">ঘোষণা, অনুষ্ঠান ও গ্যালারি</span></h4>
-          <div class="content-forms">
-            <form id="announcement-create-form" class="content-form">
-              <h5 class="heading"><span class="en">New announcement</span><span class="bn" lang="bn">নতুন ঘোষণা</span></h5>
-              <label for="announcement-title-en">Title (English)</label><input id="announcement-title-en" name="title_en" maxlength="160" required>
-              <label for="announcement-title-bn">শিরোনাম (বাংলা)</label><input id="announcement-title-bn" name="title_bn" lang="bn" maxlength="160" required>
-              <label for="announcement-body-en">Message (English)</label><textarea id="announcement-body-en" name="body_en" rows="4" maxlength="4000" required></textarea>
-              <label for="announcement-body-bn">বার্তা (বাংলা)</label><textarea id="announcement-body-bn" name="body_bn" lang="bn" rows="4" maxlength="4000" required></textarea>
-              <label for="announcement-status"><span class="en">Status</span><span class="bn" lang="bn">অবস্থা</span></label>
-              <select id="announcement-status" name="status"><option value="draft">Draft / খসড়া</option><option value="published">Published / প্রকাশিত</option></select>
-              <button class="button button-primary" type="submit"><span class="en">Save announcement</span><span class="bn" lang="bn">ঘোষণা সংরক্ষণ</span></button>
-            </form>
-
-            <form id="event-create-form" class="content-form">
-              <h5 class="heading"><span class="en">New event</span><span class="bn" lang="bn">নতুন অনুষ্ঠান</span></h5>
-              <label for="event-title-en">Title (English)</label><input id="event-title-en" name="title_en" maxlength="160" required>
-              <label for="event-title-bn">শিরোনাম (বাংলা)</label><input id="event-title-bn" name="title_bn" lang="bn" maxlength="160" required>
-              <label for="event-summary-en">Summary (English)</label><textarea id="event-summary-en" name="summary_en" rows="3" maxlength="2000" required></textarea>
-              <label for="event-summary-bn">সারাংশ (বাংলা)</label><textarea id="event-summary-bn" name="summary_bn" lang="bn" rows="3" maxlength="2000" required></textarea>
-              <label for="event-start">Start date and time</label><input id="event-start" name="starts_at" type="datetime-local" required>
-              <label for="event-timezone">IANA time zone (for example Asia/Dhaka)</label><input id="event-timezone" name="timezone" value="Asia/Dhaka" maxlength="80" required>
-              <label for="event-end">End date and time (optional)</label><input id="event-end" name="ends_at" type="datetime-local">
-              <label for="event-location-en">Location (English, optional)</label><input id="event-location-en" name="location_en" maxlength="200">
-              <label for="event-location-bn">স্থান (বাংলা, ঐচ্ছিক)</label><input id="event-location-bn" name="location_bn" lang="bn" maxlength="200">
-              <label for="event-audience"><span class="en">Audience</span><span class="bn" lang="bn">কারা দেখতে পারবে</span></label><select id="event-audience" name="audience"><option value="public">Public / সবার জন্য</option><option value="members">Members / সদস্যদের জন্য</option></select>
-              <label for="event-status"><span class="en">Status</span><span class="bn" lang="bn">অবস্থা</span></label><select id="event-status" name="status"><option value="draft">Draft / খসড়া</option><option value="published">Published / প্রকাশিত</option></select>
-              <button class="button button-primary" type="submit"><span class="en">Save event</span><span class="bn" lang="bn">অনুষ্ঠান সংরক্ষণ</span></button>
-            </form>
-
-            <form id="gallery-create-form" class="content-form">
-              <h5 class="heading"><span class="en">New gallery item</span><span class="bn" lang="bn">নতুন গ্যালারি ছবি</span></h5>
-              <p><span class="en">Use the WebP object path from the approved public gallery bucket. Never enter an original photo path here.</span><span class="bn" lang="bn">অনুমোদিত পাবলিক গ্যালারি বাকেটের WebP ফাইল পাথ ব্যবহার করুন। এখানে মূল ছবির পাথ দেবেন না।</span></p>
-              <label for="gallery-path">WebP storage path</label><input id="gallery-path" name="storage_path" maxlength="1024" required>
-              <label for="gallery-alt-en">Image description (English)</label><input id="gallery-alt-en" name="alt_en" maxlength="300" required>
-              <label for="gallery-alt-bn">ছবির বিবরণ (বাংলা)</label><input id="gallery-alt-bn" name="alt_bn" lang="bn" maxlength="300" required>
-              <label for="gallery-caption-en">Caption (English, optional)</label><input id="gallery-caption-en" name="caption_en" maxlength="500">
-              <label for="gallery-caption-bn">ক্যাপশন (বাংলা, ঐচ্ছিক)</label><input id="gallery-caption-bn" name="caption_bn" lang="bn" maxlength="500">
-              <label class="check-label"><input id="gallery-permission" name="permission_confirmed" type="checkbox" required><span><span class="en">I confirm the required photo permissions have been recorded.</span><span class="bn" lang="bn">প্রয়োজনীয় ছবির অনুমতি নথিভুক্ত হয়েছে বলে নিশ্চিত করছি।</span></span></label>
-              <label for="gallery-status"><span class="en">Status</span><span class="bn" lang="bn">অবস্থা</span></label><select id="gallery-status" name="status"><option value="draft">Draft / খসড়া</option><option value="published">Published / প্রকাশিত</option></select>
-              <button class="button button-primary" type="submit"><span class="en">Save gallery item</span><span class="bn" lang="bn">গ্যালারি ছবি সংরক্ষণ</span></button>
-            </form>
-          </div>
-          <div id="content-items-list" class="data-list"></div>
-        </section>
-      </section>
     </div>
   </section>
 </main>

@@ -27,36 +27,42 @@
 </head>
 <body class="profile-page" data-lang="en">
   <a class="skip-link" href="#main"><span class="en">Skip to profile</span><span class="bn" lang="bn">প্রোফাইলে যান</span></a>
-  <header class="top">
-    <div class="wrap nav">
+  <header class="top" data-site-header>
+  <div class="wrap nav">
+    <div class="header-main">
       <a class="brand" href="index.html">
         <img src="noboprottus-mark.svg" alt="" aria-hidden="true">
         <span class="wordmark">Noboprottus</span>
       </a>
-      <div class="header-tools">
-        <div class="language" role="group" aria-label="Choose language">
-          <button type="button" data-language="en" aria-pressed="true">EN</button>
-          <button type="button" data-language="bn" lang="bn" aria-pressed="false">বাংলা</button>
-        </div>
-      </div>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-controls="site-nav-menu" aria-expanded="false">
+        <span class="en">Menu</span><span class="bn" lang="bn">মেনু</span>
+      </button>
     </div>
-    <nav class="site-nav" aria-label="Site pages">
-      <div class="wrap site-nav-inner">
-        <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
-        <a href="about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
-        <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
-        <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
-        <a href="contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
-        <a href="account.html"><span class="en">Join / Sign in</span><span class="bn" lang="bn">যোগ দিন / প্রবেশ</span></a>
-        <a href="profile.html" aria-current="page"><span class="en">My profile</span><span class="bn" lang="bn">আমার প্রোফাইল</span></a>
-      </div>
-    </nav>
-  </header>
+    <div class="header-tools">
+      <nav class="header-auth" aria-label="Account">
+        <a class="header-auth-link header-join-link" href="account.html?mode=signup#account-access"><span class="en">Join us</span><span class="bn" lang="bn">আমাদের সঙ্গে যোগ দিন</span></a>
+        <a class="header-auth-link" href="account.html?mode=signin#account-access"><span class="en">Sign in</span><span class="bn" lang="bn">সাইন ইন</span></a>
+      </nav>
+      <nav class="language" aria-label="Choose language">
+        <a href="/profile" lang="en" hreflang="en" data-language-link="en" aria-label="English">EN</a>
+        <a href="/bn/profile" lang="bn" hreflang="bn" data-language-link="bn" aria-label="বাংলা">বাংলা</a>
+      </nav>
+    </div>
+  </div>
+  <nav class="site-nav" id="site-nav-menu" aria-label="Site pages">
+    <div class="wrap site-nav-inner">
+      <a href="index.html"><span class="en">Home</span><span class="bn" lang="bn">হোম</span></a>
+      <a href="about.html"><span class="en">About</span><span class="bn" lang="bn">আমাদের কথা</span></a>
+      <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
+      <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
+      <a href="contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+    </div>
+  </nav>
+</header>
 
   <main id="main" class="profile-main">
     <div class="wrap profile-wrap">
       <header class="profile-heading">
-        <p class="profile-kicker"><span class="en">Member account</span><span class="bn" lang="bn">সদস্য অ্যাকাউন্ট</span></p>
         <h1 class="profile-title"><span class="en">My profile</span><span class="bn" lang="bn">আমার প্রোফাইল</span></h1>
         <p class="profile-intro"><span class="en">Your account details and membership status.</span><span class="bn" lang="bn">আপনার অ্যাকাউন্টের তথ্য ও সদস্যতার অবস্থা।</span></p>
       </header>
@@ -79,7 +85,7 @@
           </div>
           <div class="profile-fields">
             <h2 id="profile-card-title"><span class="en">Profile details</span><span class="bn" lang="bn">প্রোফাইলের তথ্য</span></h2>
-            <form id="profile-form">
+            <form id="profile-form" method="post">
               <label for="profile-name"><span class="en">Display name</span><span class="bn" lang="bn">প্রদর্শিত নাম</span></label>
               <input id="profile-name" name="display_name" autocomplete="name" minlength="1" maxlength="100" required>
               <label for="profile-email"><span class="en">Email address</span><span class="bn" lang="bn">ইমেইল ঠিকানা</span></label>
@@ -127,7 +133,7 @@
         <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
         <a href="contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
         <a href="account.html"><span class="en">Join / Sign in</span><span class="bn" lang="bn">যোগ দিন / প্রবেশ</span></a>
-        <a href="contact.html#faq"><span class="en">FAQ</span><span class="bn" lang="bn">প্রশ্নোত্তর</span></a>
+        <a href="contact.html#contact-form-section"><span class="en">Message us</span><span class="bn" lang="bn">বার্তা পাঠান</span></a>
       </nav>
       <nav class="social-links" aria-label="Social media" hidden></nav>
       <p class="footer-tagline"><span class="en">Good work starts together.</span><span class="bn" lang="bn">ভালো কাজ শুরু হয় একসাথে।</span></p>

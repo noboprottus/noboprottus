@@ -148,6 +148,7 @@ test("contact inbox is restricted to verified executive admins and returns only 
     id: "40000000-0000-4000-8000-000000000001",
     name: "Visitor",
     email: "visitor@example.org",
+    phone: "+880 1712 345678",
     subject: "Question",
     message: "Please contact me.",
     locale: "en",

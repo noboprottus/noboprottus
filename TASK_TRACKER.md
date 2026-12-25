@@ -1,0 +1,53 @@
+# UX and reliability task tracker
+
+Updated: 2026-12-25
+
+Scope: the requested homepage/about/contact/mobile changes plus the reported site audit. Source changes are in the working tree and have not been deployed.
+
+Task count: 28 total — 26 complete, 0 partial, 2 pending.
+
+## Requested UX changes
+
+- [x] Homepage primary actions are Join us and Sign in.
+- [x] Header shows Join us and Sign in beside EN / বাংলা, with direct account routes.
+- [x] “Bring your time, care, or ideas” callout uses Join us.
+- [x] About actions use Join us, Sign in, and Contact us; Contact us opens the contact form.
+- [x] Replace “Next step” wording with “Want to know more?” where the closing callout appears.
+- [x] Remove short intro kickers that delayed the page content; reduce hero and section spacing on phones.
+- [x] Contact page removes “Get in touch” and the hero image, adds a Message us jump link, and provides name, email, optional phone, subject, and message fields.
+- [x] Reduce phone scrolling with a compact header, collapsible navigation, smaller mobile spacing, and hidden decorative hero artwork.
+
+## Audit findings and fixes
+
+- [x] Turnstile failures stop showing an endless loading state; contact and account pages show retry controls and keep CAPTCHA status separate from submission status.
+- [x] Add explicit retry handling for contact and account Turnstile widgets and remove unsupported `hl` parameters.
+- [x] Unknown static paths use a localized 404 page; unknown `/api/v1/*` paths return JSON with HTTP 404.
+- [x] Contact submit status uses automatic flex sizing with a 34px minimum instead of a 280px basis.
+- [x] Language controls are links; JavaScript preserves same-tab form drafts and scroll position across language changes.
+- [x] Contact fields show accessible inline validation, required markers, and focus the first invalid field.
+- [x] Mobile site navigation is collapsible below 640px.
+- [x] Department cards lead to the contact form.
+- [x] Remove staff controls from the initial account DOM; import the workspace only after an approved staff role is confirmed. Staff APIs remain server-authorized.
+- [x] Account forms use `method="post"`.
+- [x] Fix reported accessibility and polish items: Turnstile group role, account landmark label, footer `aria-current`, unused language announcement region, theme color, password clearing on recovery return, and honeypot label.
+- [x] Replace the old FAQ footer hash with a Message us link to the contact form.
+- [x] No random `data-auth-*` canary values were found in the current source; mark the reported issue as not reproduced.
+- [x] Remove the reported account sidebar clipping path with the centered single-card layout, flexible content width, and wrapping labels. The old “Account action” and CAPTCHA hints remain screen-reader labels.
+- [x] Contact API accepts an optional phone number and the admin inbox can display it; migration `20261225171843` is applied to production and covered by tests.
+
+## Release work remaining
+
+- [x] Run `npm test` and `python scripts/build.py --site-url https://noboprottus.devs.surf`; 81 tests pass and the English/Bengali build completes.
+- [x] Compile Pages Functions with Wrangler 4.177.0; bundle succeeds.
+- [x] Apply `supabase/migrations/20261225171843_contact_phone_number.sql` to production before deploying the contact phone write.
+- [ ] Deploy the Pages changes after the migration is applied.
+- [ ] Verify deployed 404 responses, bilingual links and mobile layout, contact validation, and Turnstile retry in a real browser. Do not submit a real contact message unless it is intended for the team.
+
+## Priority order
+
+1. **P0, blocks users:** Turnstile recovery for contact, sign-in, and signup.
+2. **P1, breaks routing or submission:** real 404 responses, safe account form methods, contact field validation, and the production phone migration before deployment.
+3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
+4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
+
+Local code work and the production migration are complete. Two tasks remain: deploy the Pages changes and check deployed behavior in a browser.

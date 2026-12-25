@@ -5,11 +5,13 @@ import { PGlite } from "@electric-sql/pglite";
 
 const migrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
 const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
+const contactPhoneMigrationUrl = new URL("../supabase/migrations/20261225171843_contact_phone_number.sql", import.meta.url);
 const pgCronStatement = "create extension if not exists pg_cron with schema pg_catalog;";
 
 test("Supabase migration executes and enforces schema rules in PostgreSQL", async () => {
   let migration = await readFile(migrationUrl, "utf8");
   const rateLimitMigration = await readFile(rateLimitMigrationUrl, "utf8");
+  const contactPhoneMigration = await readFile(contactPhoneMigrationUrl, "utf8");
   assert.equal(migration.split(pgCronStatement).length - 1, 1);
 
   // PGlite is PostgreSQL WASM and does not ship Supabase Storage or pg_cron.
@@ -57,6 +59,7 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
 
     await db.exec(migration);
     await db.exec(rateLimitMigration);
+    await db.exec(contactPhoneMigration);
 
     const tables = await db.query(`
       select relname, relrowsecurity
@@ -165,8 +168,8 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
     `);
 
     await db.exec(`
-      insert into public.contact_messages (name, email, subject, message, locale)
-      values ('A Guest', 'guest@example.org', 'Question', 'Hello', 'en');
+      insert into public.contact_messages (name, email, phone, subject, message, locale)
+      values ('A Guest', 'guest@example.org', '+880 1712 345678', 'Question', 'Hello', 'en');
     `);
     await mustRejectCheckConstraint("invalid email", `
       insert into public.contact_messages (name, email, subject, message, locale)
@@ -175,6 +178,10 @@ test("Supabase migration executes and enforces schema rules in PostgreSQL", asyn
     await mustRejectCheckConstraint("invalid locale", `
       insert into public.contact_messages (name, email, subject, message, locale)
       values ('A Guest', 'guest@example.org', 'Question', 'Hello', 'fr');
+    `);
+    await mustRejectCheckConstraint("invalid phone", `
+      insert into public.contact_messages (name, email, phone, subject, message, locale)
+      values ('A Guest', 'guest@example.org', '555-CALL-ME', 'Question', 'Hello', 'en');
     `);
 
     const bucket = await db.query(`

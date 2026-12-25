@@ -45,17 +45,21 @@ async function readJson(request) {
 
 function validatePayload(value) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
-  const { name, email, subject, message, locale, turnstile_token: token, website } = value;
+  const { name, email, phone: rawPhone, subject, message, locale, turnstile_token: token, website } = value;
+  const phone = rawPhone === undefined || rawPhone === null ? "" : rawPhone;
   if (typeof website !== "string" || website.length > 200) return null;
   if (typeof name !== "string" || name.trim().length === 0 || name.length > 100) return null;
   if (typeof email !== "string" || email.length === 0 || email.length > 254) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) return null;
+  if (typeof phone !== "string" || phone.length > 40) return null;
+  const normalizedPhone = phone.trim();
+  if (normalizedPhone && (normalizedPhone.length < 7 || !/^[+\d().\s-]+$/u.test(normalizedPhone))) return null;
   if (typeof subject !== "string" || subject.trim().length === 0 || subject.length > 150) return null;
   if (typeof message !== "string" || message.trim().length === 0 || message.length > 2000) return null;
   if (locale !== "en" && locale !== "bn") return null;
   if (typeof token !== "string" || token.length === 0 || token.length > 2048) return null;
 
-  return { name, email, subject, message, locale, token, honeypotFilled: website.trim().length > 0 };
+  return { name, email, phone: normalizedPhone || null, subject, message, locale, token, honeypotFilled: website.trim().length > 0 };
 }
 
 async function checkRateLimit(request, env) {
@@ -140,6 +144,7 @@ async function insertContactMessage(env, message) {
     body: JSON.stringify({
       name: message.name,
       email: message.email,
+      phone: message.phone,
       subject: message.subject,
       message: message.message,
       locale: message.locale,

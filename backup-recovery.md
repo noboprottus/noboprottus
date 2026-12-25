@@ -76,7 +76,7 @@ The logical dump does not preserve scheduled cron jobs. Enable `pg_cron` in the 
 
 ## Verify and clean up
 
-Check only aggregate and schema state. The migration ledger should list these six versions:
+Check only aggregate and schema state. Backups made before the contact-phone migration was applied to production contain six migration versions. Backups made after its rollout contain seven, including `20261225171843_contact_phone_number.sql`. Match the ledger to the backup's capture date:
 
 | Version | Migration |
 | --- | --- |
@@ -86,6 +86,7 @@ Check only aggregate and schema state. The migration ledger should list these si
 | `20261223195505` | `combine_authenticated_content_policies` |
 | `20261223200023` | `deny_client_access_to_private_tables` |
 | `20261224152243` | `grant_timezone_validator_service_role` |
+| `20261225171843` | `contact_phone_number` |
 
 ```powershell
 psql --password --dbname $targetDb --command `

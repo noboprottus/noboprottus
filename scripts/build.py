@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 import re
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,12 +63,12 @@ def page_metadata(source: str, language: str) -> tuple[str, str]:
     return title, description
 
 
-def render_partial(partial: str, active_page: str | None = None) -> str:
+def render_partial(partial: str, active_page: str | None = None, nav_class: str = "site-nav") -> str:
     for token, target in NAV_LINKS.items():
         partial = partial.replace("{{" + token + "}}", target)
     if active_page:
         href = NAV_LINKS[active_page]
-        nav_start = partial.index('<nav class="site-nav"')
+        nav_start = partial.index(f'<nav class="{nav_class}"')
         nav_end = partial.index("</nav>", nav_start)
         section = partial[nav_start:nav_end]
         section = section.replace(f'href="{href}"', f'href="{href}" aria-current="page"', 1)
@@ -115,7 +116,7 @@ def build_page(source: str, output_name: str, language: str, header: str, footer
         source = source.replace('lang="en" data-lang="en"', 'lang="bn" data-lang="bn"', 1)
         source = source.replace('<body data-lang="en">', '<body data-lang="bn">', 1)
         source = re.sub(
-            r'(<(?:link|script|img)\b[^>]*?\b(?:href|src)=")(?!(?:/|#|[a-z][a-z\d+.-]*:))([^"]+)(")',
+            r'(<(?:link|script|img)\b[^>]*?\b(?:href|src)=")(?!(?:/|#|\{\{|[a-z][a-z\d+.-]*:))([^"]+)(")',
             lambda match: match.group(1) + "../" + match.group(2) + match.group(3),
             source,
             flags=re.I,
@@ -134,6 +135,13 @@ def build_page(source: str, output_name: str, language: str, header: str, footer
             count=1,
             flags=re.I | re.S,
         )
+
+    site_prefix = urlsplit(base_url).path.rstrip("/")
+    clean_page = output_name.removesuffix(".html")
+    english_path = site_prefix + ("/" if output_name == "index.html" else "/" + clean_page)
+    bengali_path = site_prefix + ("/bn/" if output_name == "index.html" else "/bn/" + clean_page)
+    source = source.replace("{{EN_HREF}}", english_path).replace("{{BN_HREF}}", bengali_path)
+    source = source.replace("{{NOT_FOUND_HOME}}", site_prefix + ("/" if language == "en" else "/bn/"))
 
     title, description = page_metadata(source, language)
     relative_path = ("bn/" if language == "bn" else "") + output_name
@@ -161,11 +169,18 @@ def main() -> None:
         source = (SOURCE / "pages" / input_name).read_text(encoding="utf-8")
         active_page = next((key for key, value in NAV_LINKS.items() if value == output_name), None)
         header = render_partial(common_header, active_page)
-        footer = render_partial(common_footer)
+        footer = render_partial(common_footer, active_page, "footer-links")
         for language, directory in (("en", OUTPUT), ("bn", OUTPUT / "bn")):
             directory.mkdir(parents=True, exist_ok=True)
             rendered = build_page(source, output_name, language, header, footer, base_url)
             (directory / output_name).write_text(rendered, encoding="utf-8", newline="\n")
+    staff_workspace = (SOURCE / "partials" / "staff-workspace.html").read_text(encoding="utf-8")
+    staff_module = "export default " + json.dumps(staff_workspace, ensure_ascii=False) + ";\n"
+    (OUTPUT / "account-staff-template.js").write_text(staff_module, encoding="utf-8", newline="\n")
+    not_found_source = (SOURCE / "pages" / "not-found.html").read_text(encoding="utf-8")
+    for language, directory in (("en", OUTPUT), ("bn", OUTPUT / "bn")):
+        rendered = build_page(not_found_source, "404.html", language, "", "", "")
+        (directory / "404.html").write_text(rendered, encoding="utf-8", newline="\n")
     sitemap = OUTPUT / "sitemap.xml"
     if base_url:
         locations = [urljoin(base_url + "/", "" if name == "index.html" else name.removesuffix(".html")) for name in PAGE_FILES.values()]

@@ -1,5 +1,6 @@
 .contact-form-panel { max-width: 880px; }
 .contact-form-intro { max-width: 720px; }
+.contact-form-section { scroll-margin-top: var(--space-2); }
 .contact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .contact-field { display: grid; align-content: start; gap: var(--space-1); }
 .contact-field-wide { grid-column: 1 / -1; }
@@ -16,12 +17,19 @@
 }
 .contact-field textarea { min-height: 160px; resize: vertical; }
 .contact-field input:focus-visible, .contact-field textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.required-marker, .field-error { color: var(--red); }
+.field-error { font-size: 14px; font-weight: 600; }
+.field-note { color: #444444; font-size: 14px; }
+.contact-field [aria-invalid="true"] { border-color: var(--red); }
 .contact-challenge-wrap { display: grid; gap: var(--space-1); margin-top: var(--space-3); }
 .contact-challenge-label { margin: 0; font-weight: 700; }
-#contact-turnstile { min-height: 65px; }
-.contact-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+#contact-turnstile { width: min(100%, 300px); min-height: 65px; overflow: visible; }
+#contact-turnstile iframe { max-width: 100%; }
+.captcha-status { min-height: 24px; margin: 0; font-size: 14px !important; }
+.contact-challenge-wrap .text-button { justify-self: start; }
+.contact-submit-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-3); }
 .contact-submit-row .button[disabled] { cursor: not-allowed; opacity: .62; }
-.contact-status { flex: 1 1 280px; min-height: 1.7em; margin: 0; font-weight: 600; }
+.contact-status { flex: 1 1 auto; min-width: 0; min-height: 34px; margin: 0; font-weight: 600; }
 .contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 @media (max-width: 600px) {
@@ -29,4 +37,5 @@
   .contact-field-wide { grid-column: auto; }
   .contact-submit-row { align-items: stretch; flex-direction: column; }
   .contact-submit-row .button { width: 100%; }
+  .contact-status { flex-basis: auto; }
 }

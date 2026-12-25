@@ -1,10 +1,10 @@
 # UX and reliability task tracker
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
-Scope: the requested homepage/about/contact/mobile changes plus the reported site audit. The source changes are deployed to production.
+Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. The earlier release is deployed; this follow-up is being prepared for deployment.
 
-Task count: 28 total — 28 complete, 0 partial, 0 pending.
+Task count: 30 total — 28 complete, 0 partial, 2 pending.
 
 ## Requested UX changes
 
@@ -16,6 +16,10 @@ Task count: 28 total — 28 complete, 0 partial, 0 pending.
 - [x] Remove short intro kickers that delayed the page content; reduce hero and section spacing on phones.
 - [x] Contact page removes “Get in touch” and the hero image, adds a Message us jump link, and provides name, email, optional phone, subject, and message fields.
 - [x] Reduce phone scrolling with a compact header, collapsible navigation, smaller mobile spacing, and hidden decorative hero artwork.
+- [x] Add Contact details cards between the intro and message form, with clear placeholders for public email, phone, and address.
+- [x] Show My profile in the shared header for a signed-in session; keep Join us and Sign in for guests and update the header on sign-out.
+
+The FAQ section is skipped as requested. The Contact details are placeholders until public values are provided.
 
 ## Audit findings and fixes
 
@@ -43,6 +47,8 @@ Task count: 28 total — 28 complete, 0 partial, 0 pending.
 - [x] Deploy the Pages changes after the production phone migration was applied. Commit `3c0c00c` is live in Cloudflare Pages deployment `d50403eb-7f52-4acd-98ce-4bfdaadda330`.
 - [x] Verify deployed routes and the 390px mobile layout in Chrome. Static misses return HTTP 404 and `/api/v1/*` misses return JSON 404. The mobile header shows Join us, Sign in, language links, and a collapsible menu without horizontal overflow.
 - [x] Verify the Turnstile timeout and retry path without submitting a contact message. The challenge reaches an explicit timeout state and retry works in place; the headless browser did not complete a real challenge, so a successful Turnstile token and form submission were not claimed.
+- [ ] Deploy the Contact details and profile navigation follow-up.
+- [ ] Verify the deployed Contact cards and that the header switches between guest actions and My profile.
 
 ## Priority order
 
@@ -51,4 +57,4 @@ Task count: 28 total — 28 complete, 0 partial, 0 pending.
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-All 28 tracked UX and reliability tasks are complete. Production deployment and live checks are recorded above; no contact message or authenticated account action was submitted during verification.
+The original 28 UX and reliability tasks are complete. Two follow-up tasks remain: deploy the Contact details/profile navigation update and verify those changes live. No contact message or authenticated account action has been submitted during verification.

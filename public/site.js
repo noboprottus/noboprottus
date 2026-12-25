@@ -96,6 +96,19 @@
   setLanguage(routeLanguage());
   restoreLanguageState();
 
+  const ACCOUNT_SESSION_KEY = "noboprottus.account.session.v1";
+  const updateAccountLinks = () => {
+    let signedIn = false;
+    try {
+      const session = JSON.parse(sessionStorage.getItem(ACCOUNT_SESSION_KEY) || "null");
+      signedIn = Boolean(session?.access_token && session?.refresh_token);
+    } catch {}
+    document.querySelectorAll('.header-auth a[href*="mode=signup"], .header-auth a[href*="mode=signin"]').forEach((link) => { link.hidden = signedIn; });
+    document.querySelectorAll("[data-profile-link]").forEach((link) => { link.hidden = !signedIn; });
+  };
+  updateAccountLinks();
+  window.addEventListener("noboprottus:authchange", updateAccountLinks);
+
   const header = document.querySelector("[data-site-header]");
   const menuToggle = header?.querySelector("[data-menu-toggle]");
   const siteNav = document.getElementById(menuToggle?.getAttribute("aria-controls") || "");

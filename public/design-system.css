@@ -54,6 +54,7 @@ html[data-lang="en"] .en, html[data-lang="bn"] .bn { display: inline; }
 .header-tools { display: flex; flex: 0 0 auto; align-items: center; }
 .header-tools { gap: var(--space-2); }
 .header-auth, .language { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-1); }
+.header-auth .header-auth-link[hidden] { display: none; }
 .header-auth-link, .language a { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: var(--space-1) var(--space-2); border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font-size: var(--text-16); font-weight: 600; text-decoration: none; }
 .header-join-link { border-color: var(--red); background: var(--red); color: var(--paper); }
 .header-auth-link:hover, .language a:hover { text-decoration: underline; text-underline-offset: 3px; }

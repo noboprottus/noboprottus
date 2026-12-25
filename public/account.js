@@ -200,6 +200,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   function clearSession() {
     session = null;
     sessionStorage.removeItem(SESSION_KEY);
+    window.dispatchEvent(new Event("noboprottus:authchange"));
   }
 
   function captchaBody(body) {

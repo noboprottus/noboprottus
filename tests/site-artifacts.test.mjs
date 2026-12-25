@@ -129,6 +129,8 @@ test("navigation and contact page provide compact accessible actions", async () 
   const contactCss = await readFile(path.join(publicRoot, "contact.css"), "utf8");
   const contactScript = await readFile(path.join(publicRoot, "contact.js"), "utf8");
   const siteScript = await readFile(path.join(publicRoot, "site.js"), "utf8");
+  const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
+  const profileScript = await readFile(path.join(publicRoot, "profile.js"), "utf8");
 
   assert.match(home, /href="account\.html\?mode=signup#account-access"/u);
   assert.match(home, /href="account\.html\?mode=signin#account-access"/u);
@@ -136,7 +138,12 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(home, /data-menu-toggle/u);
   assert.match(home, /data-language-link="bn"/u);
   assert.match(headerCss, /max-width: 640px/u);
+  assert.match(headerCss, /\.header-auth \.header-auth-link\[hidden\] \{ display: none; \}/u);
   assert.match(contact, /href="#contact-form-section"/u);
+  assert.match(contact, /id="contact-details-title"/u);
+  assert.match(contact, /Add your public email address here/u);
+  assert.match(contact, /Add your public phone number here/u);
+  assert.match(contact, /Add your public address here/u);
   assert.match(contact, /id="contact-phone"/u);
   assert.match(contact, /id="contact-challenge-retry"/u);
   assert.match(contact, /aria-describedby="contact-email-error"/u);
@@ -144,7 +151,14 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.doesNotMatch(contactScript, /\?render=explicit&hl=/u);
   assert.match(contactScript, /setTimeout\(\(\) => failChallenge/u);
   assert.match(contactCss, /flex: 1 1 auto; min-width: 0; min-height: 34px/u);
+  assert.match(contactCss, /\.contact-details-grid \{ display: grid; grid-template-columns: repeat\(3/u);
+  assert.match(contactCss, /\.contact-details-grid \{ grid-template-columns: minmax\(0, 1fr\)/u);
   assert.match(siteScript, /sessionStorage\.setItem\(STATE_KEY/u);
+  assert.match(home, /href="profile\.html" data-profile-link hidden/u);
+  assert.match(siteScript, /noboprottus\.account\.session\.v1/u);
+  assert.match(siteScript, /noboprottus:authchange/u);
+  assert.match(accountScript, /dispatchEvent\(new Event\("noboprottus:authchange"\)\)/u);
+  assert.match(profileScript, /dispatchEvent\(new Event\("noboprottus:authchange"\)\)/u);
 });
 
 test("unknown routes have localized 404 pages and the account links choose the requested mode", async () => {

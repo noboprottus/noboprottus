@@ -98,6 +98,7 @@
   function clearSession() {
     session = null;
     sessionStorage.removeItem(SESSION_KEY);
+    window.dispatchEvent(new Event("noboprottus:authchange"));
   }
 
   async function authRequest(path, body, method = "POST", token = "") {

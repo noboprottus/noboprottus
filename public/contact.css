@@ -1,6 +1,10 @@
 .contact-form-panel { max-width: 880px; }
 .contact-form-intro { max-width: 720px; }
 .contact-form-section { scroll-margin-top: var(--space-2); }
+.contact-details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.contact-detail-card { min-width: 0; padding: var(--space-3); border: 1px solid var(--ink); border-left: 6px solid var(--red); background: var(--paper); }
+.contact-detail-card h3 { margin: 0 0 var(--space-2); font-size: var(--text-20); }
+.contact-detail-placeholder { margin: 0; overflow-wrap: anywhere; color: #444444; font-size: var(--text-16); }
 .contact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .contact-field { display: grid; align-content: start; gap: var(--space-1); }
 .contact-field-wide { grid-column: 1 / -1; }
@@ -33,6 +37,7 @@
 .contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 @media (max-width: 600px) {
+  .contact-details-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .contact-form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .contact-field-wide { grid-column: auto; }
   .contact-submit-row { align-items: stretch; flex-direction: column; }

@@ -2,9 +2,9 @@
 
 Updated: 2026-12-26
 
-Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. The earlier release is deployed; this follow-up is being prepared for deployment.
+Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. All source changes are deployed to production.
 
-Task count: 30 total — 28 complete, 0 partial, 2 pending.
+Task count: 30 total — 30 complete, 0 partial, 0 pending.
 
 ## Requested UX changes
 
@@ -47,8 +47,8 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 - [x] Deploy the Pages changes after the production phone migration was applied. Commit `3c0c00c` is live in Cloudflare Pages deployment `d50403eb-7f52-4acd-98ce-4bfdaadda330`.
 - [x] Verify deployed routes and the 390px mobile layout in Chrome. Static misses return HTTP 404 and `/api/v1/*` misses return JSON 404. The mobile header shows Join us, Sign in, language links, and a collapsible menu without horizontal overflow.
 - [x] Verify the Turnstile timeout and retry path without submitting a contact message. The challenge reaches an explicit timeout state and retry works in place; the headless browser did not complete a real challenge, so a successful Turnstile token and form submission were not claimed.
-- [ ] Deploy the Contact details and profile navigation follow-up.
-- [ ] Verify the deployed Contact cards and that the header switches between guest actions and My profile.
+- [x] Deploy the Contact details and profile navigation follow-up. Commit `ac330b2` is live in Cloudflare Pages deployment `847acbb3-e4fd-4d66-9ffd-08615da2bd0e`.
+- [x] Verify the deployed Contact cards and header states. `/contact` and `/bn/contact` return 200; at 390px there is no horizontal overflow, the three cards are present, and the header switches between guest actions and My profile for a local demo session.
 
 ## Priority order
 
@@ -57,4 +57,4 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-The original 28 UX and reliability tasks are complete. Two follow-up tasks remain: deploy the Contact details/profile navigation update and verify those changes live. No contact message or authenticated account action has been submitted during verification.
+All 30 tracked UX and reliability tasks are complete. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message or production authenticated account action was submitted during verification.

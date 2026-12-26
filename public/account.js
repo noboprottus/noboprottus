@@ -532,6 +532,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     profile = data.profile || null;
     if (!profile) throw new Error("profile_missing");
     $("#member-name").textContent = profile.display_name ? ` ${profile.display_name}` : "";
+    $("#account-access").hidden = true;
     $("#account-dashboard").hidden = false;
     $("#auth-panels").hidden = true;
     const app = data.application || null;
@@ -804,6 +805,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       const response = await fetch("/api/v1/config", { headers: { accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10000) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || typeof result.supabaseUrl !== "string" || typeof result.publishableKey !== "string" || !result.supabaseUrl || !result.publishableKey) {
+        revealAuthPanels();
         showStatus(configStatus, message("configMissing"));
         showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
         updateAuthSubmit();
@@ -816,7 +818,6 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
         publishableKey: result.publishableKey,
         turnstileSiteKey: typeof result.turnstileSiteKey === "string" ? result.turnstileSiteKey : ""
       };
-      prepareAuthCaptcha(config.turnstileSiteKey);
       configStatus.hidden = true;
       const authCallback = parseAuthCallback(location.hash);
       if (authCallback) {
@@ -833,17 +834,35 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
           if (authCallback?.type === "signup") showStatus($("#account-status"), message("emailConfirmed"));
           if (location.hash === "#account-dashboard") requestAnimationFrame(() => $("#account-dashboard").scrollIntoView({ block: "start" }));
         }
-        catch { clearSession(); showStatus($("#account-status"), message("loadFailed")); }
+        catch {
+          clearSession();
+          $("#account-dashboard").hidden = true;
+          $("#staff-workspace").hidden = true;
+          revealAuthPanels();
+          configStatus.hidden = false;
+          showStatus(configStatus, message("loadFailed"));
+        }
       } else if (authCallback?.type === "recovery" || !$("#password-update-panel").hidden) {
-        // Keep the password reset form inside the account card.
+        revealAuthPanels();
       } else {
         $("#account-dashboard").hidden = true;
+        revealAuthPanels();
       }
     } catch {
+      revealAuthPanels();
       showStatus(configStatus, message("configFailed"));
-      showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
-      updateAuthSubmit();
+      if (!config) {
+        showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
+        updateAuthSubmit();
+      }
     }
+  }
+
+  function revealAuthPanels() {
+    $("#account-loading").hidden = true;
+    $("#account-access").hidden = false;
+    $("#auth-panels").hidden = false;
+    if (config && authMode !== "update") prepareAuthCaptcha(config.turnstileSiteKey);
   }
 
   $("#auth-form").addEventListener("submit", async (event) => {
@@ -951,10 +970,10 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     }
     clearSession();
     $("#account-dashboard").hidden = true;
+    revealAuthPanels();
     $("#staff-workspace").replaceChildren();
     delete $("#staff-workspace").dataset.staffLoaded;
     $("#staff-workspace").hidden = true;
-    $("#auth-panels").hidden = false;
     setAuthMode("signin");
     $("#auth-password").value = "";
     showStatus($("#signin-status"), failed ? message("signoutFailed") : message("signedOut"));

@@ -171,6 +171,7 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(profilePage, /id="profile-application-form"/u);
   assert.match(profilePage, /name="whatsapp_number" type="tel"/u);
   assert.match(profileScript, /whatsapp_number/u);
+  assert.match(profileScript, /const applicationApprovalStatus = profile\.profile\?\.approval_status \|\| "pending";\s*form\.hidden = applicationApprovalStatus !== "pending";/u);
   assert.doesNotMatch(accountPage, /id="application-form"|application-panel/u);
   assert.doesNotMatch(accountScript, /\$\("#application-form"\)/u);
 });

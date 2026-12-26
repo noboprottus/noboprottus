@@ -207,7 +207,8 @@
     }
     if (!application) {
       target.append(detail("", message("noApplication")));
-      form.hidden = profile.profile?.approval_status !== "pending";
+      const applicationApprovalStatus = profile.profile?.approval_status || "pending";
+      form.hidden = applicationApprovalStatus !== "pending";
       return;
     }
     target.append(detail(message("applicationStatus"), statusText(application.status)));

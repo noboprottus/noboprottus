@@ -233,6 +233,9 @@
     $("#profile-name").value = profile.display_name || "";
     $("#profile-email").value = profileData.email || "";
     $("#profile-role").textContent = roleLabel(profile.role);
+    const approved = status === "approved";
+    $("#profile-management-link").hidden = !approved || profile.role !== "admin_executive";
+    $("#profile-department-link").hidden = !approved || profile.role !== "department_head";
     $("#profile-created").textContent = dateText(profile.created_at);
     $("#profile-email-status").textContent = profileData.emailVerified ? message("verified") : message("unverified");
     $("#profile-save").disabled = !profileData.emailVerified;

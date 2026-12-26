@@ -58,6 +58,7 @@
         <a href="departments.html"><span class="en">Departments</span><span class="bn" lang="bn">বিভাগসমূহ</span></a>
         <a href="events.html"><span class="en">Events &amp; Gallery</span><span class="bn" lang="bn">অনুষ্ঠান ও গ্যালারি</span></a>
         <a href="contact.html"><span class="en">Contact</span><span class="bn" lang="bn">যোগাযোগ</span></a>
+        <a href="account.html"><span class="en">Account</span><span class="bn" lang="bn">অ্যাকাউন্ট</span></a>
       </div>
     </div>
   </nav>
@@ -99,7 +100,11 @@
                 <div><dt><span class="en">Member since</span><span class="bn" lang="bn">সদস্য হয়েছেন</span></dt><dd id="profile-created"></dd></div>
                 <div><dt><span class="en">Email status</span><span class="bn" lang="bn">ইমেইলের অবস্থা</span></dt><dd id="profile-email-status"></dd></div>
               </dl>
-              <button id="profile-save" class="profile-button" type="submit"><span class="en">Save changes</span><span class="bn" lang="bn">পরিবর্তন সংরক্ষণ</span></button>
+              <div class="profile-form-actions">
+                <button id="profile-save" class="profile-button" type="submit"><span class="en">Save changes</span><span class="bn" lang="bn">পরিবর্তন সংরক্ষণ</span></button>
+                <a id="profile-management-link" class="profile-button" href="account.html#account-dashboard" hidden><span class="en">Management panel</span><span class="bn" lang="bn">ব্যবস্থাপনা প্যানেল</span></a>
+                <a id="profile-department-link" class="profile-button" href="departments.html" hidden><span class="en">Go to department</span><span class="bn" lang="bn">বিভাগে যান</span></a>
+              </div>
               <p id="profile-form-status" class="profile-form-status" role="status" aria-live="polite" aria-atomic="true"></p>
             </form>
           </div>

@@ -112,6 +112,24 @@ def build_page(source: str, output_name: str, language: str, header: str, footer
     if "{{SITE_HEADER}}" in source or "{{SITE_FOOTER}}" in source:
         raise ValueError(f"Unresolved shared page include in {output_name}.")
 
+    if output_name == "index.html" and language == "en" and base_url and urlsplit(base_url).path in ("", "/"):
+        website_data = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "Noboprottus",
+                "alternateName": "নবপ্রত্যুষ",
+                "url": base_url.rstrip("/") + "/",
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        source = source.replace(
+            "</head>",
+            f'  <script type="application/ld+json">{website_data}</script>\n</head>',
+            1,
+        )
+
     if language == "bn":
         source = source.replace('lang="en" data-lang="en"', 'lang="bn" data-lang="bn"', 1)
         source = source.replace('<body data-lang="en">', '<body data-lang="bn">', 1)

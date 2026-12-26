@@ -2,6 +2,10 @@
 
 New Supabase Auth users receive a `general_member` profile with `pending` approval. Admin APIs require an already approved `admin_executive`, so the first administrator must be provisioned once through a controlled owner connection. Public signup and user metadata never grant staff access.
 
+## Current status (2026-12-26)
+
+The initial production promotion is complete through a guarded owner-authorized transaction. Aggregate verification confirms one approved executive admin. Do not run the one-time bootstrap again; its no-existing-admin precondition no longer applies. Use the regular admin API and database safeguards for future role changes. Account identifiers are intentionally omitted from this document.
+
 ## Preconditions
 
 - The project owner has selected the intended account and verified its identity.

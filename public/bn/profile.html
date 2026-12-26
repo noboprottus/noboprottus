@@ -114,10 +114,21 @@
             <a id="profile-account-link" class="profile-text-link" href="account.html#account-access"><span class="en">Open account</span><span class="bn" lang="bn">অ্যাকাউন্ট খুলুন</span></a>
           </div>
           <div id="application-details" class="application-details"></div>
+          <form id="profile-application-form" class="profile-application-form" method="post" hidden>
+            <p class="profile-application-intro"><span class="en">Tell us where you would like to help and why. A WhatsApp number is optional and helps us reach you about your application.</span><span class="bn" lang="bn">কোন কাজে যুক্ত হতে চান এবং কেন, তা জানান। আবেদন সম্পর্কে যোগাযোগের জন্য চাইলে হোয়াটসঅ্যাপ নম্বর দিতে পারেন।</span></p>
+            <label for="application-department"><span class="en">Department of interest (optional)</span><span class="bn" lang="bn">আগ্রহের বিভাগ (ঐচ্ছিক)</span></label>
+            <input id="application-department" name="department_interest" maxlength="120">
+            <label for="application-whatsapp"><span class="en">WhatsApp number (optional)</span><span class="bn" lang="bn">হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক)</span></label>
+            <input id="application-whatsapp" name="whatsapp_number" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" pattern="[+0-9(). -]{7,40}" aria-describedby="application-whatsapp-note">
+            <p id="application-whatsapp-note" class="profile-note"><span class="en">Include your country code if possible, for example +880 1712 345678.</span><span class="bn" lang="bn">সম্ভব হলে দেশের কোডসহ লিখুন, যেমন +880 1712 345678।</span></p>
+            <label for="application-motivation"><span class="en">Why would you like to join?</span><span class="bn" lang="bn">কেন যুক্ত হতে চান?</span></label>
+            <textarea id="application-motivation" name="motivation" rows="5" minlength="10" maxlength="1500" required></textarea>
+            <button id="profile-application-submit" class="profile-button" type="submit"><span class="en">Send application</span><span class="bn" lang="bn">আবেদন পাঠান</span></button>
+            <p id="profile-application-status" class="profile-form-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </form>
         </section>
 
         <div class="profile-actions">
-          <a class="profile-text-link" href="account.html#account-dashboard"><span class="en">Membership application and updates</span><span class="bn" lang="bn">সদস্যতার আবেদন ও খবর</span></a>
           <button id="profile-signout" class="profile-text-button" type="button"><span class="en">Sign out</span><span class="bn" lang="bn">সাইন আউট</span></button>
         </div>
       </div>

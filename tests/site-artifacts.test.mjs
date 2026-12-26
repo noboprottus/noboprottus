@@ -108,7 +108,7 @@ test("account access uses one card and keeps password visibility controls", asyn
   assert.doesNotMatch(account, /Your place to take part\./u);
   assert.match(accountScript, /if \(isSignup\) \{\s*\$\("#auth-password"\)\.minLength = 8;\s*\} else \{\s*\$\("#auth-password"\)\.removeAttribute\("minlength"\);/u);
   assert.doesNotMatch(accountScript, /\.minLength\s*=\s*[^;\n]*-1/u);
-  assert.equal([...account.matchAll(/<form\b[^>]*\bmethod="post"/giu)].length, 3);
+  assert.equal([...account.matchAll(/<form\b[^>]*\bmethod="post"/giu)].length, 2);
   assert.equal([...staffTemplate.matchAll(/<form\b[^>]*\bmethod="post"/giu)].length, 3);
   assert.match(account, /<section class="staff-workspace" id="staff-workspace" hidden><\/section>/u);
   assert.doesNotMatch(account, /Applications and members|Contact messages|New event|WebP storage path/u);
@@ -131,6 +131,8 @@ test("navigation and contact page provide compact accessible actions", async () 
   const siteScript = await readFile(path.join(publicRoot, "site.js"), "utf8");
   const accountScript = await readFile(path.join(publicRoot, "account.js"), "utf8");
   const profileScript = await readFile(path.join(publicRoot, "profile.js"), "utf8");
+  const accountPage = await readFile(path.join(publicRoot, "account.html"), "utf8");
+  const profilePage = await readFile(path.join(publicRoot, "profile.html"), "utf8");
 
   assert.match(home, /href="account\.html\?mode=signup#account-access"/u);
   assert.match(home, /href="account\.html\?mode=signin#account-access"/u);
@@ -140,8 +142,10 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(home, /class="site-nav-more" id="site-nav-more"/u);
   assert.match(home, /data-language-link="bn"/u);
   assert.match(headerCss, /max-width: 640px/u);
-  assert.match(headerCss, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) 44px/u);
+  assert.match(headerCss, /\.site-nav-inner \{ min-height: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start/u);
   assert.match(headerCss, /\.top\[data-menu-ready="true"\] \.site-nav-more \{ display: none; \}/u);
+  assert.match(headerCss, /\.top\[data-menu-open="true"\] \.site-nav-more \{ display: flex; \}/u);
+  assert.match(headerCss, /\.menu-toggle \{ width: 40px; height: 40px; min-height: 40px; border-radius: 50%;/u);
   assert.match(headerCss, /\.header-auth \.header-auth-link\[hidden\] \{ display: none; \}/u);
   assert.match(contact, /href="#contact-form-section"/u);
   assert.match(contact, /id="contact-details-title"/u);
@@ -154,6 +158,7 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.doesNotMatch(contact, /Get in touch|sunrise-art|id="faq"/u);
   assert.doesNotMatch(contactScript, /\?render=explicit&hl=/u);
   assert.match(contactScript, /setTimeout\(\(\) => failChallenge/u);
+  assert.match(accountScript, /authCaptchaChallengeTimer = setTimeout/u);
   assert.match(contactCss, /flex: 1 1 auto; min-width: 0; min-height: 34px/u);
   assert.match(contactCss, /\.contact-details-grid \{ display: grid; grid-template-columns: repeat\(3/u);
   assert.match(contactCss, /\.contact-details-grid \{ grid-template-columns: minmax\(0, 1fr\)/u);
@@ -163,6 +168,11 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(siteScript, /noboprottus:authchange/u);
   assert.match(accountScript, /dispatchEvent\(new Event\("noboprottus:authchange"\)\)/u);
   assert.match(profileScript, /dispatchEvent\(new Event\("noboprottus:authchange"\)\)/u);
+  assert.match(profilePage, /id="profile-application-form"/u);
+  assert.match(profilePage, /name="whatsapp_number" type="tel"/u);
+  assert.match(profileScript, /whatsapp_number/u);
+  assert.doesNotMatch(accountPage, /id="application-form"|application-panel/u);
+  assert.doesNotMatch(accountScript, /\$\("#application-form"\)/u);
 });
 
 test("unknown routes have localized 404 pages and the account links choose the requested mode", async () => {

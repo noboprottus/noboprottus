@@ -15,7 +15,7 @@ function invalidSession() {
 
 async function ownApplication(env, userId) {
   const query = new URLSearchParams({
-    select: "id,department_interest,motivation,status,created_at,reviewed_at",
+    select: "id,department_interest,whatsapp_number,motivation,status,created_at,reviewed_at",
     user_id: `eq.${userId}`,
     limit: "1",
   });
@@ -27,11 +27,16 @@ async function ownApplication(env, userId) {
 function validateApplication(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const department = value.department_interest;
+  const whatsapp = value.whatsapp_number;
   const motivation = value.motivation;
   if (department !== undefined && (typeof department !== "string" || department.trim().length > 120)) return null;
+  if (whatsapp !== undefined && typeof whatsapp !== "string") return null;
   if (typeof motivation !== "string" || motivation.trim().length < 10 || motivation.trim().length > 1500) return null;
+  const normalizedWhatsapp = typeof whatsapp === "string" ? whatsapp.trim() : "";
+  if (normalizedWhatsapp && (normalizedWhatsapp.length < 7 || normalizedWhatsapp.length > 40 || !/^[+\d().\s-]+$/u.test(normalizedWhatsapp))) return null;
   return {
     department_interest: typeof department === "string" && department.trim() ? department.trim() : null,
+    whatsapp_number: normalizedWhatsapp || null,
     motivation: motivation.trim(),
   };
 }
@@ -100,6 +105,7 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ application: {
       id: row.id,
       department_interest: row.department_interest,
+      whatsapp_number: row.whatsapp_number,
       motivation: row.motivation,
       status: row.status,
       created_at: row.created_at,

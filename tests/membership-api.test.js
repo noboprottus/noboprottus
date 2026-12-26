@@ -4,7 +4,7 @@ import { onRequestGet as getApplications, onRequestPost as postApplication } fro
 import { onRequestGet as getPublicConfig } from "../functions/api/v1/config.js";
 import { onRequestGet as getMember } from "../functions/api/v1/member.js";
 import { onRequestGet as getProfile, onRequestPatch as patchProfile } from "../functions/api/v1/profile.js";
-import { onRequestPatch as patchAdminMembers } from "../functions/api/v1/admin/members.js";
+import { onRequestGet as getAdminMembers, onRequestPatch as patchAdminMembers } from "../functions/api/v1/admin/members.js";
 import { onRequestGet as getAdminContact } from "../functions/api/v1/admin/contact.js";
 import { onRequestPost as postAdminContent } from "../functions/api/v1/admin/content.js";
 import { onRequestPatch as patchAdminContent } from "../functions/api/v1/admin/content.js";
@@ -244,6 +244,48 @@ test("application creation requires same-origin JSON and an authenticated sessio
   assert.deepEqual(await rejectedSession.json(), { error: "authentication_required" });
 });
 
+test("members can read their own application and optional WhatsApp number", async () => {
+  const application = {
+    id: applicationId,
+    user_id: userId,
+    department_interest: "Community",
+    whatsapp_number: "+880 1712 345678",
+    motivation: "I want to contribute to local projects.",
+    status: "pending",
+    created_at: "2026-12-24T00:00:00Z",
+    reviewed_at: null,
+  };
+  const calls = installFetch({ applications: [application] });
+  const response = await getApplications({ request: makeRequest("/api/v1/applications"), env });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).application, application);
+  const read = calls.find((call) => call.url.pathname === "/rest/v1/join_applications");
+  assert.match(read.url.searchParams.get("select"), /whatsapp_number/u);
+  assert.equal(read.url.searchParams.get("user_id"), `eq.${userId}`);
+});
+
+test("approved executive admins receive WhatsApp numbers for application review", async () => {
+  const application = {
+    id: applicationId,
+    user_id: otherUserId,
+    email: "other@example.org",
+    department_interest: "Community",
+    whatsapp_number: "+880 1712 345678",
+    motivation: "I want to contribute to local projects.",
+    status: "pending",
+    created_at: "2026-12-24T00:00:00Z",
+  };
+  const calls = installFetch({
+    profiles: [profile({ role: "admin_executive", approval_status: "approved" })],
+    applications: [application],
+  });
+  const response = await getAdminMembers({ request: makeRequest("/api/v1/admin/members"), env });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).applications[0].whatsapp_number, application.whatsapp_number);
+  const query = calls.find((call) => call.url.pathname === "/rest/v1/join_applications");
+  assert.match(query.url.searchParams.get("select"), /whatsapp_number/u);
+});
+
 test("application creation requires confirmed email and a pending profile", async () => {
   installFetch({ authUser: user({ email_confirmed_at: null }) });
   const unverified = await postApplication({
@@ -277,6 +319,7 @@ test("application creation enforces UI length bounds and ignores client role fie
       method: "POST",
       body: {
         department_interest: "Community",
+        whatsapp_number: " +880 1712 345678 ",
         motivation: "I want to contribute to local projects.",
         user_id: otherUserId,
         email: "attacker@example.org",
@@ -292,8 +335,44 @@ test("application creation enforces UI length bounds and ignores client role fie
     user_id: userId,
     email: "member@example.org",
     department_interest: "Community",
+    whatsapp_number: "+880 1712 345678",
     motivation: "I want to contribute to local projects.",
   });
+  assert.deepEqual(await response.json(), {
+    application: {
+      id: applicationId,
+      department_interest: "Community",
+      whatsapp_number: "+880 1712 345678",
+      motivation: "I want to contribute to local projects.",
+      status: "pending",
+      created_at: "2026-12-24T00:00:00Z",
+    },
+  });
+});
+
+test("application WhatsApp number is optional and validated", async () => {
+  const calls = installFetch();
+  const invalid = await postApplication({
+    request: makeRequest("/api/v1/applications", {
+      method: "POST",
+      body: { whatsapp_number: "call me maybe", motivation: "I want to contribute to local projects." },
+    }),
+    env,
+  });
+  assert.equal(invalid.status, 422);
+  assert.equal(calls.some((call) => call.init.method === "POST"), false);
+
+  installFetch();
+  const omitted = await postApplication({
+    request: makeRequest("/api/v1/applications", {
+      method: "POST",
+      body: { whatsapp_number: "   ", motivation: "I want to contribute to local projects." },
+    }),
+    env,
+  });
+  assert.equal(omitted.status, 201);
+  const payload = await omitted.json();
+  assert.equal(payload.application.whatsapp_number, null);
 });
 
 test("member content requires a verified, approved account", async () => {

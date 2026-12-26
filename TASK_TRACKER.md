@@ -2,9 +2,9 @@
 
 Updated: 2026-12-26
 
-Scope: the requested homepage/about/contact/mobile changes plus the reported site audit and follow-up Contact/profile navigation changes. All changes are deployed to production.
+Scope: homepage/about/contact/mobile changes, reported site audit, Contact/profile navigation, profile membership applications, and first-admin setup. The production WhatsApp migration and admin promotion are complete; the website changes are ready for release.
 
-Task count: 33 total — 33 complete, 0 partial, 0 pending.
+Task count: 39 total — 37 complete, 0 partial, 2 pending.
 
 ## Requested UX changes
 
@@ -19,6 +19,10 @@ Task count: 33 total — 33 complete, 0 partial, 0 pending.
 - [x] Add Contact details cards between the intro and message form, with clear placeholders for public email, phone, and address.
 - [x] Show My profile in the shared header for a signed-in session; keep Join us and Sign in for guests and update the header on sign-out.
 - [x] Replace the mobile Menu text button with a compact hamburger toggle beside the two visible Home and About links; expand the remaining site links on demand.
+- [x] Keep Home and About at natural text width and make the compact hamburger a round control directly beside them.
+- [x] Move the membership application form and status from Account into the signed-in Profile page.
+- [x] Add an optional WhatsApp number to applications, validate and store it privately, and show it to the applicant and approved executive admins.
+- [x] Promote the confirmed first admin through the guarded owner-authorized process and verify one approved executive admin is present.
 
 The FAQ section is skipped as requested. The Contact details are placeholders until public values are provided.
 
@@ -42,7 +46,7 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 
 ## Release work remaining
 
-- [x] Run `npm test` and `python scripts/build.py --site-url https://noboprottus.devs.surf`; 81 tests pass and the English/Bengali build completes.
+- [x] Run `npm test` and `python scripts/build.py --site-url https://noboprottus.devs.surf`; 84 tests pass and the English/Bengali build completes.
 - [x] Compile Pages Functions with Wrangler 4.177.0; bundle succeeds.
 - [x] Apply `supabase/migrations/20261225171843_contact_phone_number.sql` to production before deploying the contact phone write.
 - [x] Deploy the Pages changes after the production phone migration was applied. Commit `3c0c00c` is live in Cloudflare Pages deployment `d50403eb-7f52-4acd-98ce-4bfdaadda330`.
@@ -52,6 +56,8 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 - [x] Verify the deployed Contact cards and header states. `/contact` and `/bn/contact` return 200; at 390px there is no horizontal overflow, the three cards are present, and the header switches between guest actions and My profile for a local demo session.
 - [x] Deploy the compact mobile navigation refinement. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.
 - [x] Verify the deployed Home/About plus icon row and expanded page links at phone width. At 390px the collapsed header has no horizontal overflow; the icon opens Departments, Events & Gallery, and Contact and updates `aria-expanded`.
+- [ ] Deploy the final navigation spacing refinement and profile application changes after the WhatsApp migration is live.
+- [ ] Verify the compact navigation and profile application UI on the live English and Bengali routes.
 
 ## Priority order
 
@@ -60,4 +66,4 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-All 33 tracked UX and reliability tasks are complete. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message or production authenticated account action was submitted during verification.
+The original UX and reliability items are complete. Two release checks remain: deploy the final navigation spacing and Profile application changes, then verify both language routes. The WhatsApp migration is applied and its API and SQL rules pass local tests. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message was submitted during verification.

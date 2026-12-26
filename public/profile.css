@@ -46,6 +46,13 @@
 .application-detail h3 { margin: 0 0 4px; font-family: var(--font-sans); font-size: 14px; font-weight: 700; }
 .application-detail p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .application-empty { margin: 0; }
+.profile-application-form { display: grid; gap: 8px; max-width: 720px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #AAAAAA; }
+.profile-application-form[hidden] { display: none; }
+.profile-application-intro { margin: 0 0 8px; }
+.profile-application-form label { margin-top: 8px; font-weight: 700; }
+.profile-application-form input, .profile-application-form textarea { width: 100%; min-height: 50px; padding: 10px 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; }
+.profile-application-form textarea { min-height: 140px; resize: vertical; }
+.profile-application-form .profile-note { margin-top: -4px; }
 .profile-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; }
 .profile-text-link, .profile-text-button { width: fit-content; min-height: 44px; display: inline-flex; align-items: center; padding: 6px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
 .profile-signed-out { margin-top: 28px; padding: 28px; border: 1px solid var(--ink); border-left: 10px solid var(--red); background: var(--paper); }

@@ -44,7 +44,7 @@ export async function onRequestGet({ request, env }) {
 
   try {
     const applicationQuery = new URLSearchParams({
-      select: "id,user_id,email,department_interest,motivation,status,created_at,reviewed_at,reviewed_by",
+      select: "id,user_id,email,department_interest,whatsapp_number,motivation,status,created_at,reviewed_at,reviewed_by",
       order: "created_at.desc,id.asc",
       limit: "500",
     });

@@ -18,7 +18,7 @@
       statusCopyApproved: "Your member access is active.",
       statusCopyRejected: "Contact the Noboprottus team if you need more information.",
       statusCopySuspended: "Member access is paused. You can still use public pages.",
-      statusCopyNone: "Your account is ready. You can apply for membership from your account page.",
+      statusCopyNone: "Your account is ready. Membership applications are available from your profile.",
       roleGeneral: "General member",
       roleHead: "Department head",
       roleAdmin: "Admin / executive",
@@ -28,8 +28,13 @@
       emailVerification: "Verify your email address to view application details.",
       applicationLoadFailed: "Application details could not be loaded right now.",
       noApplication: "You have not submitted a membership application.",
+      applicationIntro: "Tell us where you would like to help and why. A WhatsApp number is optional and helps us reach you about your application.",
+      applicationSent: "Application received. Staff will review it before granting member access.",
+      applicationFailed: "We could not submit your application. Check the fields and try again.",
+      applicationExists: "An application already exists for this account.",
       applicationStatus: "Application status",
       department: "Department",
+      whatsapp: "WhatsApp number",
       submitted: "Submitted",
       reviewed: "Reviewed",
       motivation: "Motivation",
@@ -49,7 +54,7 @@
       statusCopyApproved: "আপনার সদস্য প্রবেশাধিকার চালু আছে।",
       statusCopyRejected: "আরও তথ্যের জন্য নবপ্রত্যুষ টিমের সঙ্গে যোগাযোগ করুন।",
       statusCopySuspended: "সদস্য প্রবেশাধিকার স্থগিত। পাবলিক পৃষ্ঠা ব্যবহার করতে পারবেন।",
-      statusCopyNone: "আপনার অ্যাকাউন্ট প্রস্তুত। অ্যাকাউন্ট পৃষ্ঠা থেকে সদস্যতার আবেদন করতে পারেন।",
+      statusCopyNone: "আপনার অ্যাকাউন্ট প্রস্তুত। প্রোফাইল থেকেই সদস্যতার আবেদন করতে পারেন।",
       roleGeneral: "সাধারণ সদস্য",
       roleHead: "বিভাগীয় প্রধান",
       roleAdmin: "প্রশাসক / নির্বাহী",
@@ -59,8 +64,13 @@
       emailVerification: "আবেদনের তথ্য দেখতে ইমেইল ঠিকানা যাচাই করুন।",
       applicationLoadFailed: "এখন আবেদনের তথ্য লোড করা যায়নি।",
       noApplication: "আপনি এখনো সদস্যতার আবেদন জমা দেননি।",
+      applicationIntro: "কোন কাজে যুক্ত হতে চান এবং কেন, তা জানান। আবেদন সম্পর্কে যোগাযোগের জন্য চাইলে হোয়াটসঅ্যাপ নম্বর দিতে পারেন।",
+      applicationSent: "আবেদন জমা হয়েছে। সদস্য সুবিধা দেওয়ার আগে কর্মীরা এটি পর্যালোচনা করবেন।",
+      applicationFailed: "আবেদন জমা দেওয়া যায়নি। তথ্য দেখে আবার চেষ্টা করুন।",
+      applicationExists: "এই অ্যাকাউন্ট থেকে ইতিমধ্যে আবেদন করা হয়েছে।",
       applicationStatus: "আবেদনের অবস্থা",
       department: "বিভাগ",
+      whatsapp: "হোয়াটসঅ্যাপ নম্বর",
       submitted: "জমা হয়েছে",
       reviewed: "পর্যালোচনা হয়েছে",
       motivation: "আবেদনের কারণ",
@@ -184,6 +194,8 @@
 
   function renderApplication(application, profile) {
     const target = $("#application-details");
+    const form = $("#profile-application-form");
+    form.hidden = true;
     target.replaceChildren();
     if (!profile.emailVerified) {
       target.append(detail("", message("emailVerification")));
@@ -195,10 +207,12 @@
     }
     if (!application) {
       target.append(detail("", message("noApplication")));
+      form.hidden = profile.profile?.approval_status !== "pending";
       return;
     }
     target.append(detail(message("applicationStatus"), statusText(application.status)));
     if (application.department_interest) target.append(detail(message("department"), application.department_interest));
+    if (application.whatsapp_number) target.append(detail(message("whatsapp"), application.whatsapp_number));
     if (application.created_at) target.append(detail(message("submitted"), dateText(application.created_at)));
     if (application.reviewed_at) target.append(detail(message("reviewed"), dateText(application.reviewed_at)));
     if (application.motivation) target.append(detail(message("motivation"), application.motivation, true));
@@ -225,7 +239,7 @@
     $("#profile-content").hidden = false;
     $("#profile-signed-out").hidden = true;
     $("#profile-account-link").href = profile.approval_status === "approved" ? "account.html#account-dashboard" : "account.html#account-access";
-    renderApplication(applicationData?.application || null, profileData);
+    renderApplication(applicationData?.loadFailed ? { loadFailed: true } : applicationData?.application || null, profileData);
   }
 
   async function init() {
@@ -283,6 +297,34 @@
       setStatus($("#profile-form-status"), message("saved"));
     } catch {
       setStatus($("#profile-form-status"), message("saveFailed"));
+    } finally {
+      button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+    }
+  });
+
+  $("#profile-application-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $("#profile-application-submit");
+    const values = new FormData(form);
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    setStatus($("#profile-application-status"), "");
+    try {
+      const result = await api("/api/v1/applications", {
+        method: "POST",
+        body: {
+          department_interest: values.get("department_interest")?.toString().trim() || "",
+          whatsapp_number: values.get("whatsapp_number")?.toString().trim() || "",
+          motivation: values.get("motivation")?.toString().trim() || ""
+        }
+      });
+      renderApplication(result.application, { emailVerified: true, profile: { approval_status: "pending" } });
+      setStatus($("#profile-feedback"), message("applicationSent"));
+      form.reset();
+    } catch (error) {
+      setStatus($("#profile-application-status"), error.message === "application_exists" || error.status === 409 ? message("applicationExists") : message("applicationFailed"));
     } finally {
       button.disabled = false;
       button.setAttribute("aria-busy", "false");

@@ -23,7 +23,7 @@ Backend API source is in `functions/`; Supabase schema migrations are in `supaba
 - `GET /api/v1/config` returns only the browser-safe Supabase URL, publishable key, and Turnstile site key.
 - `GET /api/v1/events` and `GET /api/v1/gallery` return published public content.
 - `POST /api/v1/contact` validates Turnstile and applies a Supabase-backed rate limit before storing a message.
-- `GET/POST /api/v1/applications` lets a verified account view or submit its own membership application.
+- `GET/POST /api/v1/applications` lets a verified account view or submit its own membership application, including an optional WhatsApp number.
 - `GET/PATCH /api/v1/profile` returns the signed-in user's profile and lets that user change only their display name.
 - `GET /api/v1/member` returns announcements and events after email verification and membership approval.
 - `/api/v1/admin/members` and `/api/v1/admin/content` enforce current database-backed staff roles on every request.
@@ -31,8 +31,8 @@ Backend API source is in `functions/`; Supabase schema migrations are in `supaba
 
 Browser code never receives or uses the Supabase server secret. Profile updates use the signed-in user's JWT and the existing self-only RLS policy plus column-level `display_name` permission. Staff roles and approval are checked by the server, and new Auth users start as pending general members regardless of user-supplied metadata.
 
-The private, noindex profile page is available at `/profile` and `/bn/profile` to signed-in accounts at every membership status. It shows the account email, role, join date, membership status, and the account's own application details. The sign-in form routes successful authentication directly to the profile and shows a pending message while the request runs.
-The account dashboard contains the staff workspace. Executive administrators can review membership applications and member access, manage content, and read recent contact submissions. Department heads can manage member-only announcements and events but cannot read contact submissions or manage member roles.
+The private, noindex profile page is available at `/profile` and `/bn/profile` to signed-in accounts at every membership status. It shows the account email, role, join date, membership status, application status, and a membership application form for pending members. The optional WhatsApp number stays in the private application record and is visible only to the applicant and approved executive admins. The sign-in form routes successful authentication directly to the profile and shows a pending message while the request runs.
+The account dashboard contains the staff workspace. Executive administrators can review membership applications and member access, see applicants' optional WhatsApp numbers, manage content, and read recent contact submissions. Department heads can manage member-only announcements and events but cannot read contact submissions or manage member roles.
 
 ## Local checks
 
@@ -62,13 +62,13 @@ Set variables for the Production environment in the Pages project settings:
 
 Do not put Supabase secret/service-role keys, Turnstile secrets, or the HMAC key in `public/`, HTML, or browser JavaScript. In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to `https://noboprottus.devs.surf/` and allow `https://noboprottus.devs.surf/account` for signup and recovery redirects. Keep `/account.html` allowed while links from older deployed code may still be used. Under Project Settings → Authentication → Bot and Abuse Protection, enable CAPTCHA with Cloudflare Turnstile and enter the matching Turnstile secret; the account page already sends its challenge token. Keep the secret in Supabase/Cloudflare settings and the site key in Pages only.
 
-The membership, authenticated-content, private-table deny-policy, and contact-phone migrations have been applied through Supabase MCP after local SQL tests. The event timezone validator grant is also applied as migration `20261224152243_grant_timezone_validator_service_role`; `service_role` can execute the validator while `anon` and `authenticated` cannot. All seven migrations match the live ledger, including `20261225171843_contact_phone_number`. One account is email-confirmed with a pending general-member profile, and there are no approved admins. The owner-run [first-admin bootstrap](admin-bootstrap.md) promotes only the explicitly selected, confirmed account while no admin exists; the script has not been run. Public signup never grants staff access. The Auth URL Configuration needs the production Site URL and redirect allowlist for signup confirmation and recovery callbacks.
+The membership, authenticated-content, private-table deny-policy, contact-phone, and application-WhatsApp migrations have been applied through Supabase MCP after local SQL tests. The event timezone validator grant is also applied as migration `20261224152243_grant_timezone_validator_service_role`; `service_role` can execute the validator while `anon` and `authenticated` cannot. All eight migrations match the live ledger, including `20261225221001_application_whatsapp_number`. Production currently has one approved executive admin and one pending general-member profile. The guarded first-admin promotion is complete; see [admin-bootstrap.md](admin-bootstrap.md) for the recorded status. Public signup never grants staff access. The Auth URL Configuration still needs the production Site URL and redirect allowlist for signup confirmation and recovery callbacks.
 
 ## Current production release (2026-12-25)
 
 The bilingual profile page is live at `/profile` and `/bn/profile`; both clean URLs use Pages' built-in `.html` routing. The page is marked `noindex` and shows each signed-in account's own profile, role, membership state, and application.
 
-Successful sign-in, signup that returns an active session, and password recovery now route to `/profile`. The sign-in form shows an in-progress status, times out after 15 seconds, and leaves a retry message visible if authentication fails. Verified users can update their own display name. The profile API uses the user's JWT and the existing self-only RLS and column grant; no schema migration was needed.
+Successful sign-in, signup that returns an active session, and password recovery now route to `/profile`. The sign-in form shows an in-progress status, times out after 15 seconds, and leaves a retry message visible if authentication fails. Verified users can update their own display name. The profile API uses the user's JWT and the existing self-only RLS and column grant; no profile-table migration was needed.
 
 Every password field on the account page has an accessible Show/Hide control. Sign-in errors distinguish invalid credentials, unconfirmed email, failed CAPTCHA, rate limits, timeout, and network failure. The Cloudflare Turnstile widget is allowed on `noboprottus.devs.surf`; Supabase's public Auth settings do not expose the configured CAPTCHA secret, so a CAPTCHA-specific sign-in error should be checked against Supabase Dashboard → Authentication → Bot and Abuse Protection.
 Account access uses one centered card with Sign in and Create account modes. Password recovery and the Turnstile check stay inside the card; sign-in, signup, and recovery submission stay disabled until Turnstile provides a token. The spam-check panel remains visible when its setup fails so the account form cannot silently bypass it.
@@ -81,7 +81,7 @@ Local verification passed: 81/81 tests, the English/Bengali build, and Wrangler 
 
 Google can crawl the public site: `/robots.txt` allows crawling and points to `/sitemap.xml`. The sitemap uses clean canonical URLs for the English and Bengali public pages and excludes the noindex profile page. The Google Search Console HTML ownership file is served from `/google15a0c141a24915c5.html`. To request indexing, add `https://noboprottus.devs.surf/` as a URL-prefix property in [Google Search Console](https://search.google.com/search-console/), [verify ownership](https://support.google.com/webmasters/answer/9008080), [submit the sitemap](https://support.google.com/webmasters/answer/7451001), and use URL Inspection to request indexing for the homepage and key pages. Sitemap submission is a discovery hint and does not guarantee indexing.
 
-Signup confirmation and password recovery use the `/account` callback. Keep the Supabase Auth Site URL and redirect allowlist configured for the production account route. Public signup still creates a pending general member; staff access requires the controlled [first-admin bootstrap](admin-bootstrap.md).
+Signup confirmation and password recovery use the `/account` callback. Keep the Supabase Auth Site URL and redirect allowlist configured for the production account route. Public signup still creates a pending general member; staff access requires an approved role granted through the controlled admin process.
 
 ### Operations notes
 
@@ -108,3 +108,5 @@ The Contact page now has three labeled cards between the intro and message form 
 ## Compact mobile navigation refinement (2026-12-26)
 
 At phone widths, the site navigation now keeps Home and About visible with a small hamburger control. Departments, Events & Gallery, and Contact expand below it when opened. The control has an accessible “More pages” label and updates `aria-expanded`; desktop navigation remains a single row. The bilingual build and all 81 tests pass. Live Chrome checks at 390px verified the collapsed and expanded states with no horizontal overflow. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.
+
+The latest visual adjustment gives Home and About their natural text width and places the hamburger in a small round control right beside them. Local Chrome checks confirmed the tighter row at phone width; deployment is pending.

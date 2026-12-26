@@ -12,7 +12,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       configLoading: "Connecting to the account service…",
       configMissing: "Account access is not configured yet. Please try again later.",
       configFailed: "The account service could not be reached. Please try again later.",
-      signupSuccess: "Account created. Check your email to verify it, then sign in and submit your membership application.",
+      signupSuccess: "Account created. Verify your email, then sign in and submit your membership application from your profile.",
       signupSession: "Account created. Your email address still needs verification before member access.",
       emailConfirmed: "Your email is confirmed. You are signed in and can continue to your account.",
       loginSuccess: "Signed in.",
@@ -37,7 +37,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       approved: "Your membership is approved.",
       rejected: "Your application was not approved. Contact the team if you need more information.",
       suspended: "Member access is paused. Your account can still access public pages.",
-      noApplication: "You can apply for membership below.",
+      noApplication: "Open your profile to apply for membership.",
       memberLoadFailed: "Member updates could not be loaded right now.",
       noAnnouncements: "There are no member announcements yet.",
       noEvents: "There are no member events scheduled yet.",
@@ -72,6 +72,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       saveRole: "Save role",
       saveMember: "Save member access",
       department: "Department",
+      whatsapp: "WhatsApp",
       eventAt: "Event time",
       location: "Location",
       audience: "Audience",
@@ -89,7 +90,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       configLoading: "অ্যাকাউন্ট সেবার সঙ্গে সংযোগ হচ্ছে…",
       configMissing: "অ্যাকাউন্ট প্রবেশ এখনো কনফিগার করা হয়নি। পরে আবার চেষ্টা করুন।",
       configFailed: "অ্যাকাউন্ট সেবায় সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।",
-      signupSuccess: "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে সাইন ইন করুন, তারপর সদস্যতার আবেদন দিন।",
+      signupSuccess: "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই করে সাইন ইন করুন, তারপর প্রোফাইল থেকে সদস্যতার আবেদন জমা দিন।",
       signupSession: "অ্যাকাউন্ট তৈরি হয়েছে। সদস্য সুবিধার আগে ইমেইল ঠিকানা যাচাই করতে হবে।",
       emailConfirmed: "আপনার ইমেইল যাচাই হয়েছে। আপনি সাইন ইন করেছেন এবং অ্যাকাউন্টে যেতে পারবেন।",
       loginSuccess: "সাইন ইন হয়েছে।",
@@ -114,7 +115,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       approved: "আপনার সদস্যতা অনুমোদিত হয়েছে।",
       rejected: "আপনার আবেদন অনুমোদিত হয়নি। বিস্তারিত জানতে দলের সঙ্গে যোগাযোগ করুন।",
       suspended: "সদস্য সুবিধা সাময়িকভাবে বন্ধ। আপনি সবার জন্য উন্মুক্ত পৃষ্ঠা দেখতে পারবেন।",
-      noApplication: "নিচে সদস্যতার আবেদন করতে পারেন।",
+      noApplication: "সদস্যতার আবেদন করতে আপনার প্রোফাইল খুলুন।",
       memberLoadFailed: "এখন সদস্যদের খবর লোড করা যায়নি।",
       noAnnouncements: "এখনো সদস্যদের জন্য কোনো ঘোষণা নেই।",
       noEvents: "এখনো সদস্যদের কোনো অনুষ্ঠান নির্ধারিত নেই।",
@@ -149,6 +150,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       saveRole: "ভূমিকা সংরক্ষণ",
       saveMember: "সদস্য প্রবেশাধিকার সংরক্ষণ",
       department: "বিভাগ",
+      whatsapp: "হোয়াটসঅ্যাপ",
       eventAt: "অনুষ্ঠানের সময়",
       location: "স্থান",
       audience: "দর্শক",
@@ -171,6 +173,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   let authCaptchaToken = "";
   let authCaptchaWidgetId = null;
   let authCaptchaLoadTimer = null;
+  let authCaptchaChallengeTimer = null;
   let authCaptchaAttempt = 0;
   let authMode = "signin";
 
@@ -222,6 +225,16 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     button.disabled = button.getAttribute("aria-busy") === "true" || !config?.turnstileSiteKey || !authCaptchaToken;
   }
 
+  function watchAuthCaptcha(attempt, retryButton) {
+    clearTimeout(authCaptchaChallengeTimer);
+    authCaptchaChallengeTimer = setTimeout(() => {
+      if (attempt !== authCaptchaAttempt || authCaptchaToken) return;
+      showStatus($("#auth-captcha-status"), message("authCaptchaTimedOut"));
+      retryButton.hidden = false;
+      updateAuthSubmit();
+    }, 30000);
+  }
+
   function prepareAuthCaptcha(siteKey, retry = false) {
     const panel = $("#auth-captcha-panel");
     const retryButton = $("#auth-captcha-retry");
@@ -229,6 +242,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     authCaptchaAttempt += 1;
     const attempt = authCaptchaAttempt;
     clearTimeout(authCaptchaLoadTimer);
+    clearTimeout(authCaptchaChallengeTimer);
     authCaptchaToken = "";
     updateAuthSubmit();
     if (typeof siteKey !== "string" || !siteKey.trim()) {
@@ -254,6 +268,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
           language: language() === "bn" ? "auto" : "en",
           callback(token) {
             if (attempt !== authCaptchaAttempt) return;
+            clearTimeout(authCaptchaChallengeTimer);
             authCaptchaToken = token;
             retryButton.hidden = true;
             showStatus($("#auth-captcha-status"), message("authCaptchaReady"));
@@ -264,9 +279,11 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
             authCaptchaToken = "";
             showStatus($("#auth-captcha-status"), message("authCaptchaPrompt"));
             updateAuthSubmit();
+            watchAuthCaptcha(attempt, retryButton);
           },
           "error-callback"() {
             if (attempt !== authCaptchaAttempt) return;
+            clearTimeout(authCaptchaChallengeTimer);
             authCaptchaToken = "";
             showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
             retryButton.hidden = false;
@@ -274,6 +291,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
           },
           "timeout-callback"() {
             if (attempt !== authCaptchaAttempt) return;
+            clearTimeout(authCaptchaChallengeTimer);
             authCaptchaToken = "";
             showStatus($("#auth-captcha-status"), message("authCaptchaTimedOut"));
             retryButton.hidden = false;
@@ -281,7 +299,9 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
           }
         });
         clearTimeout(authCaptchaLoadTimer);
+        if (!authCaptchaToken) watchAuthCaptcha(attempt, retryButton);
       } catch {
+        clearTimeout(authCaptchaChallengeTimer);
         authCaptchaWidgetId = null;
         showStatus($("#auth-captcha-status"), message("authCaptchaFailed"));
         retryButton.hidden = false;
@@ -517,8 +537,6 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     const app = data.application || null;
     const state = profile.approval_status || (app ? app.status : "pending");
     if (state === "approved") {
-      $("#application-panel").hidden = true;
-      $("#application-status-panel").hidden = true;
       $("#member-content").hidden = false;
       try {
         const member = await api("/api/v1/member");
@@ -540,15 +558,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
     } else {
       $("#member-content").hidden = true;
       $("#staff-workspace").hidden = true;
-      if (!app && state !== "rejected" && state !== "suspended") {
-        $("#application-panel").hidden = false;
-        $("#application-status-panel").hidden = true;
-        showStatus($("#account-status"), message("noApplication"));
-      } else {
-        $("#application-panel").hidden = true;
-        $("#application-status-panel").hidden = false;
-        $("#application-status-copy").textContent = statusCopy(state);
-      }
+      showStatus($("#account-status"), !app && state === "pending" ? message("noApplication") : statusCopy(state));
     }
   }
 
@@ -574,6 +584,7 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
       card.append(element("h5", "", heading));
       if (item.email) card.append(element("p", "data-meta", item.email));
       if (item.department_interest) card.append(element("p", "", `${message("department")}: ${item.department_interest}`));
+      if (item.whatsapp_number) card.append(element("p", "", `${message("whatsapp")}: ${item.whatsapp_number}`));
       if (item.motivation) card.append(element("p", "", item.motivation));
       if (item.created_at) card.append(element("p", "data-meta", `${message("submitted")}: ${dateText(item.created_at)}`));
       const row = element("div", "data-actions");
@@ -929,22 +940,6 @@ import { classifySignInError, parseAuthCallback } from "./account-auth.js";
   $("[data-hide-recovery]").addEventListener("click", () => {
     setAuthMode("signin");
     $("#auth-email").focus();
-  });
-
-  $("#application-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(form, true);
-    try {
-      const result = await api("/api/v1/applications", { method: "POST", body: { department_interest: localizedField(form, "department_interest"), motivation: localizedField(form, "motivation") } });
-      $("#application-panel").hidden = true;
-      $("#application-status-panel").hidden = false;
-      $("#application-status-copy").textContent = statusCopy(result.application?.status || "pending");
-      showStatus($("#account-status"), message("applicationSent"));
-      form.reset();
-    } catch (error) {
-      showStatus($("#application-form-status"), error.message === "application_exists" || error.status === 409 ? message("applicationExists") : message("applicationFailed"));
-    } finally { setBusy(form, false); }
   });
 
   $("#signout-button").addEventListener("click", async () => {

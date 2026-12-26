@@ -6,6 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 const baseMigrationUrl = new URL("../supabase/migrations/20261221000000_backend.sql", import.meta.url);
 const rateLimitMigrationUrl = new URL("../supabase/migrations/20261222000000_contact_rate_limit.sql", import.meta.url);
 const contactPhoneMigrationUrl = new URL("../supabase/migrations/20261225171843_contact_phone_number.sql", import.meta.url);
+const applicationWhatsappMigrationUrl = new URL("../supabase/migrations/20261225221001_application_whatsapp_number.sql", import.meta.url);
 const membershipMigrationUrl = new URL("../supabase/migrations/20261223195318_membership_auth.sql", import.meta.url);
 const timezonePrivilegeMigrationUrl = new URL("../supabase/migrations/20261224152243_grant_timezone_validator_service_role.sql", import.meta.url);
 const combinedPoliciesMigrationUrl = new URL("../supabase/migrations/20261223195505_combine_authenticated_content_policies.sql", import.meta.url);
@@ -16,6 +17,7 @@ test("membership migration enforces profile, application, content, and admin acc
   let baseMigration = await readFile(baseMigrationUrl, "utf8");
   const rateLimitMigration = await readFile(rateLimitMigrationUrl, "utf8");
   const contactPhoneMigration = await readFile(contactPhoneMigrationUrl, "utf8");
+  const applicationWhatsappMigration = await readFile(applicationWhatsappMigrationUrl, "utf8");
   const membershipMigration = await readFile(membershipMigrationUrl, "utf8");
   const timezonePrivilegeMigration = await readFile(timezonePrivilegeMigrationUrl, "utf8");
   const combinedPoliciesMigration = await readFile(combinedPoliciesMigrationUrl, "utf8");
@@ -80,6 +82,7 @@ test("membership migration enforces profile, application, content, and admin acc
     await db.exec(rateLimitMigration);
     await db.exec(contactPhoneMigration);
     await db.exec(membershipMigration);
+    await db.exec(applicationWhatsappMigration);
     await db.exec(combinedPoliciesMigration);
     await db.exec(privateTablePoliciesMigration);
 
@@ -139,10 +142,10 @@ test("membership migration enforces profile, application, content, and admin acc
       where user_id in ($1, $2)
     `, [ids.adminOne, ids.adminTwo]);
     await db.query(`
-      insert into public.join_applications (user_id, email, department_interest, motivation)
+      insert into public.join_applications (user_id, email, department_interest, whatsapp_number, motivation)
       values
-        ($1, 'applicant@example.org', 'Events', 'I want to help with local events.'),
-        ($2, 'other@example.org', null, 'I want to contribute to the group.')
+        ($1, 'applicant@example.org', 'Events', '+880 1712 345678', 'I want to help with local events.'),
+        ($2, 'other@example.org', null, null, 'I want to contribute to the group.')
     `, [ids.applicant, ids.otherApplicant]);
     await db.query(`
       insert into public.events
@@ -193,11 +196,13 @@ test("membership migration enforces profile, application, content, and admin acc
 
     const pendingUserRows = await executeAs("authenticated", ids.applicant, async () => {
       const profileRows = await db.query(`select user_id::text from public.member_profiles order by user_id`);
-      const applicationRows = await db.query(`select user_id::text from public.join_applications order by user_id`);
+      const applicationRows = await db.query(`select user_id::text, whatsapp_number from public.join_applications order by user_id`);
       return { profileRows, applicationRows };
     });
     assert.deepEqual(pendingUserRows.profileRows.rows.map((row) => row.user_id), [ids.applicant]);
-    assert.deepEqual(pendingUserRows.applicationRows.rows.map((row) => row.user_id), [ids.applicant]);
+    assert.deepEqual(pendingUserRows.applicationRows.rows, [
+      { user_id: ids.applicant, whatsapp_number: "+880 1712 345678" },
+    ]);
     const pendingMemberEvents = await executeAs("authenticated", ids.applicant, async () => db.query(`
       select title_en from public.events order by title_en
     `));
@@ -223,6 +228,11 @@ test("membership migration enforces profile, application, content, and admin acc
         has_function_privilege('service_role', 'public.is_valid_iana_timezone(text)', 'execute') as service_timezone_validator
     `);
     assert.deepEqual(Object.values(columnGrants.rows[0]), [true, false, false, false, false, true, false, false, true, false, false, true]);
+
+    await assert.rejects(
+      db.query(`update public.join_applications set whatsapp_number = 'invalid number!' where user_id = $1`, [ids.applicant]),
+      (error) => error.code === "23514",
+    );
 
     const serviceRoleEvent = await executeAs("service_role", null, async () => db.query(`
       insert into public.events (status, audience, starts_at, timezone)
@@ -307,6 +317,7 @@ test("membership migration enforces profile, application, content, and admin acc
     );
 
     await db.exec(membershipMigration);
+    await db.exec(applicationWhatsappMigration);
     await db.exec(combinedPoliciesMigration);
     await db.exec(privateTablePoliciesMigration);
     const rerunJob = await db.query("select count(*)::int as jobs from cron.job");

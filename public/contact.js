@@ -59,6 +59,7 @@
   let challengeToken = "";
   let widgetId = null;
   let loadTimer = null;
+  let challengeTimer = null;
   let challengeAttempt = 0;
 
   function updateSubmit() {
@@ -68,10 +69,16 @@
   function failChallenge(attempt, message) {
     if (attempt !== challengeAttempt) return;
     clearTimeout(loadTimer);
+    clearTimeout(challengeTimer);
     challengeToken = "";
     setCaptchaStatus(message);
     retryButton.hidden = false;
     updateSubmit();
+  }
+
+  function watchChallenge(attempt) {
+    clearTimeout(challengeTimer);
+    challengeTimer = setTimeout(() => failChallenge(attempt, copy.captchaTimedOut), 30000);
   }
 
   function renderChallenge(siteKey, attempt) {
@@ -85,6 +92,7 @@
         language: language === "bn" ? "auto" : "en",
         callback(token) {
           if (attempt !== challengeAttempt) return;
+          clearTimeout(challengeTimer);
           challengeToken = token;
           retryButton.hidden = true;
           setCaptchaStatus(copy.ready);
@@ -95,6 +103,7 @@
           challengeToken = "";
           setCaptchaStatus(copy.challenge);
           updateSubmit();
+          watchChallenge(attempt);
         },
         "error-callback"() {
           failChallenge(attempt, copy.captchaFailed);
@@ -104,6 +113,7 @@
         },
       });
       clearTimeout(loadTimer);
+      if (!challengeToken) watchChallenge(attempt);
     } catch {
       widgetId = null;
       failChallenge(attempt, copy.captchaFailed);
@@ -115,6 +125,7 @@
     challengeAttempt += 1;
     const attempt = challengeAttempt;
     clearTimeout(loadTimer);
+    clearTimeout(challengeTimer);
     challengeToken = "";
     widgetId = null;
     submitButton.disabled = true;

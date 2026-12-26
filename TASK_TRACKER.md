@@ -56,8 +56,8 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 - [x] Verify the deployed Contact cards and header states. `/contact` and `/bn/contact` return 200; at 390px there is no horizontal overflow, the three cards are present, and the header switches between guest actions and My profile for a local demo session.
 - [x] Deploy the compact mobile navigation refinement. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.
 - [x] Verify the deployed Home/About plus icon row and expanded page links at phone width. At 390px the collapsed header has no horizontal overflow; the icon opens Departments, Events & Gallery, and Contact and updates `aria-expanded`.
-- [ ] Deploy the final navigation spacing refinement and profile application changes after the WhatsApp migration is live.
-- [ ] Verify the compact navigation and profile application UI on the live English and Bengali routes.
+- [x] Deploy the final navigation spacing refinement and profile application changes after the WhatsApp migration is live. Commit `4a31d6a` is pushed to `web` and live.
+- [x] Verify the compact navigation and profile application UI on the live English and Bengali routes. Both Profile routes return 200 and contain the form; the Account route returns 200 without the old application panel, the deployed stylesheet includes the compact navigation rule, and anonymous applications GET returns 401.
 
 ## Priority order
 
@@ -66,4 +66,4 @@ The FAQ section is skipped as requested. The Contact details are placeholders un
 3. **P2, mobile and navigation:** compact mobile header, shorter pages, direct Join us / Sign in / Message us actions, state-preserving language links, and actionable department cards.
 4. **P3, accessibility polish:** landmark, live-region, theme-color, footer-current-page, and honeypot fixes.
 
-The original UX and reliability items are complete. Two release checks remain: deploy the final navigation spacing and Profile application changes, then verify both language routes. The WhatsApp migration is applied and its API and SQL rules pass local tests. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message was submitted during verification.
+All 39 tracked UX and reliability tasks are complete. Commit `4a31d6a` is live, and the bilingual Profile application pages and compact navigation passed live route/asset checks. The WhatsApp migration was already applied and its API and SQL rules pass local tests. The 84-test suite, English/Bengali build, and Wrangler compilation pass. Public email, phone, and address remain explicit placeholders per request; FAQs were skipped. No contact message or authenticated application was submitted during verification.

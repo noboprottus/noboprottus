@@ -109,4 +109,8 @@ The Contact page now has three labeled cards between the intro and message form 
 
 At phone widths, the site navigation now keeps Home and About visible with a small hamburger control. Departments, Events & Gallery, and Contact expand below it when opened. The control has an accessible “More pages” label and updates `aria-expanded`; desktop navigation remains a single row. The bilingual build and all 81 tests pass. Live Chrome checks at 390px verified the collapsed and expanded states with no horizontal overflow. Commit `351d33e` is live in Cloudflare Pages deployment `8e629dbe-caca-4a47-ba68-6e0dea971324`.
 
-The latest visual adjustment gives Home and About their natural text width and places the hamburger in a small round control right beside them. Local Chrome checks confirmed the tighter row at phone width; deployment is pending.
+## Profile application release (2026-12-26)
+
+Commit `4a31d6a` moves membership application status and submission from Account to the signed-in Profile page. Applicants can optionally provide a WhatsApp number; the API returns it only to that applicant and approved executive admins. Migration `20261225221001_application_whatsapp_number` was already applied to production before this release.
+
+The release is live on `web`. `/profile`, `/bn/profile`, and `/account` return 200; both profile pages contain the application form, and Account no longer contains the old application panel. The deployed compact navigation stylesheet is present, and anonymous `GET /api/v1/applications` returns 401. Local verification passed 84/84 tests, the English/Bengali site build, and Wrangler 4.177.0 Pages Functions compilation. No authenticated application was submitted during verification.

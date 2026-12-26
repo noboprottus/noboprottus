@@ -133,6 +133,7 @@ test("navigation and contact page provide compact accessible actions", async () 
   const profileScript = await readFile(path.join(publicRoot, "profile.js"), "utf8");
   const accountPage = await readFile(path.join(publicRoot, "account.html"), "utf8");
   const profilePage = await readFile(path.join(publicRoot, "profile.html"), "utf8");
+  const banglaProfilePage = await readFile(path.join(publicRoot, "bn", "profile.html"), "utf8");
 
   assert.match(home, /href="account\.html\?mode=signup#account-access"/u);
   assert.match(home, /href="account\.html\?mode=signin#account-access"/u);
@@ -172,6 +173,9 @@ test("navigation and contact page provide compact accessible actions", async () 
   assert.match(profilePage, /name="whatsapp_number" type="tel"/u);
   assert.match(profileScript, /whatsapp_number/u);
   assert.match(profileScript, /const applicationApprovalStatus = profile\.profile\?\.approval_status \|\| "pending";\s*form\.hidden = applicationApprovalStatus !== "pending";/u);
+  assert.doesNotMatch(profilePage, /profile-account-link|Open account/u);
+  assert.doesNotMatch(banglaProfilePage, /profile-account-link|Open account|অ্যাকাউন্ট খুলুন/u);
+  assert.doesNotMatch(profileScript, /profile-account-link/u);
   assert.doesNotMatch(accountPage, /id="application-form"|application-panel/u);
   assert.doesNotMatch(accountScript, /\$\("#application-form"\)/u);
 });

@@ -239,7 +239,6 @@
     if (!profileData.emailVerified) setStatus($("#profile-form-status"), message("verifyBeforeSave"));
     $("#profile-content").hidden = false;
     $("#profile-signed-out").hidden = true;
-    $("#profile-account-link").href = profile.approval_status === "approved" ? "account.html#account-dashboard" : "account.html#account-access";
     renderApplication(applicationData?.loadFailed ? { loadFailed: true } : applicationData?.application || null, profileData);
   }
 
